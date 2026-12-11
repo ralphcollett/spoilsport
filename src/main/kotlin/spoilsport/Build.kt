@@ -6,31 +6,52 @@ import java.time.Clock
 import java.time.ZoneId
 
 /**
- * One scheduled run: fetch Fixtures for the Catch-up Window and generate the static site.
- * Throws (and writes nothing) if any page fails the [SpoilerLeakCheck].
+ * One scheduled run: fetch Fixtures for the Catch-up Window, poll Sources for Highlights, and generate the
+ * static site plus the state the next run needs. Writes nothing if any page fails the [SpoilerLeakCheck].
  */
 class Build(
     private val fixtures: FixtureGateway,
     private val clock: Clock,
+    private val videos: VideoGateway = VideoGateway.None,
+    private val sources: List<Source> = emptyList(),
+    private val aliases: Aliases = Aliases(emptyList()),
+    private val previousState: () -> BuildState = { BuildState() },
     private val zone: ZoneId = UK,
 ) {
     fun run(outputDir: Path) {
         val now = clock.instant()
         val window = CatchUpWindow.at(now, zone)
         val listed = fixtures.fixtures(window).filter { it.kickOff in window }
+        val listedIds = listed.map { it.id }.toSet()
 
-        val pages = mapOf(
-            "index.html" to ListPage(today = now.atZone(zone).toLocalDate(), zone = zone).render(listed),
-        )
+        // Keep earlier Pairings only for Fixtures still in the Catch-up Window.
+        val existing = previousState().pairings.filter { it.fixtureId in listedIds }.associateBy { it.fixtureId }
 
+        val uploads = sources.flatMap { videos.uploads(it) }
+        val details = videos.details(uploads.map { it.videoId })
+        val pairings = Pairing(sources, DefaultPairingRule(aliases)).pair(listed, uploads, details, existing, now)
+
+        val pages = buildMap {
+            put("index.html", ListPage(today = now.atZone(zone).toLocalDate(), zone = zone).render(listed, pairings.keys))
+            val watchPage = WatchPage(zone)
+            for (fixture in listed) {
+                val video = pairings[fixture.id] ?: continue
+                put(fixture.watchPage, watchPage.render(fixture, video))
+            }
+        }
+
+        val pairedTitles = uploads.filter { upload -> pairings.values.any { it.videoId == upload.videoId } }.map { it.title }
         for ((name, content) in pages) {
-            val leaks = SpoilerLeakCheck.leaks(content)
+            val leaks = SpoilerLeakCheck.leaks(content) + SpoilerLeakCheck.titles(content, pairedTitles)
             if (leaks.isNotEmpty()) throw SpoilerLeakException(name, leaks)
         }
 
         Files.createDirectories(outputDir)
         for ((name, content) in pages) {
-            Files.writeString(outputDir.resolve(name), content)
+            val file = outputDir.resolve(name)
+            Files.createDirectories(file.parent)
+            Files.writeString(file, content)
         }
+        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }).toJson())
     }
 }

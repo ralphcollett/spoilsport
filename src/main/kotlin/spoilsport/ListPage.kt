@@ -10,7 +10,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
     private val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
-    fun render(fixtures: List<Fixture>): String {
+    fun render(fixtures: List<Fixture>, available: Set<String> = emptySet()): String {
         val days = fixtures
             .groupBy { it.kickOff.atZone(zone).toLocalDate() }
             .toSortedMap(reverseOrder())
@@ -18,7 +18,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
         val body = if (days.isEmpty()) {
             """<p class="empty">No Fixtures in the last 7 days.</p>"""
         } else {
-            days.entries.joinToString("\n") { (day, dayFixtures) -> renderDay(day, dayFixtures) }
+            days.entries.joinToString("\n") { (day, dayFixtures) -> renderDay(day, dayFixtures, available) }
         }
 
         return """
@@ -37,6 +37,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |.kick-off { font-variant-numeric: tabular-nums; color: #555; }
             |.teams { flex: 1; }
             |.state { color: #777; font-size: 0.9rem; }
+            |.state a.watch { font-weight: 600; }
             |</style>
             |</head>
             |<body>
@@ -49,11 +50,11 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |""".trimMargin()
     }
 
-    private fun renderDay(day: LocalDate, fixtures: List<Fixture>): String {
+    private fun renderDay(day: LocalDate, fixtures: List<Fixture>, available: Set<String>): String {
         val competitions = fixtures.groupBy { it.competition }.toSortedMap()
         val sections = competitions.entries.joinToString("\n") { (competition, inCompetition) ->
             val items = inCompetition.sortedWith(compareBy({ it.kickOff }, { it.homeTeam }))
-                .joinToString("\n") { renderFixture(it) }
+                .joinToString("\n") { renderFixture(it, it.id in available) }
             """<section class="competition"><h3>${competition.escaped()}</h3>
               |<ul>
               |$items
@@ -64,12 +65,13 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
                  |</section>""".trimMargin()
     }
 
-    private fun renderFixture(fixture: Fixture): String {
+    private fun renderFixture(fixture: Fixture, isAvailable: Boolean): String {
         val kickOff = fixture.kickOff.atZone(zone).format(timeFormat)
-        val state = when (fixture.status) {
-            FixtureStatus.POSTPONED -> "Postponed"
-            FixtureStatus.ABANDONED -> "Abandoned"
-            FixtureStatus.SCHEDULED -> "No Highlights yet"
+        val state = when {
+            fixture.status == FixtureStatus.POSTPONED -> "Postponed"
+            fixture.status == FixtureStatus.ABANDONED -> "Abandoned"
+            isAvailable -> """<a class="watch" href="${fixture.watchPage.escaped()}">Watch highlights</a>"""
+            else -> "No Highlights yet"
         }
         return """<li class="fixture" data-fixture-id="${fixture.id.escaped()}">""" +
             """<span class="kick-off">$kickOff</span>""" +

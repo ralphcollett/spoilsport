@@ -8,7 +8,6 @@ import java.nio.file.Path
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
-import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,19 +115,12 @@ class BuildTest {
 
     private fun build(vararg fixtures: Fixture, now: Instant = this.now): Document {
         runBuild(fixtures.toList(), now)
-        assertNoSpoilersInSite()
+        assertNoSpoilersInSite(site)
         return Jsoup.parse(site.resolve("index.html").readText())
     }
 
     private fun runBuild(fixtures: List<Fixture>, now: Instant = this.now) {
         Build(fixtures = { fixtures }, clock = Clock.fixed(now, ZoneOffset.UTC)).run(site)
-    }
-
-    /** Scans every generated page, so new pages are covered automatically. */
-    private fun assertNoSpoilersInSite() {
-        for (page in site.listDirectoryEntries("*.html")) {
-            assertEquals(emptyList(), SpoilerLeakCheck.leaks(page.readText()), "spoiler in ${page.fileName}")
-        }
     }
 
     private fun fixture(

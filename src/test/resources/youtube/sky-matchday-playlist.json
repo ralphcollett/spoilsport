@@ -1,0 +1,180 @@
+{
+ "kind": "youtube#playlistItemListResponse",
+ "items": [
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyBreMci01",
+   "snippet": {
+    "publishedAt": "2026-12-06T17:15:02Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Bees sting City with late Thiago leveller | Brentford 1-1 Man City | Premier League Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyBreMci01"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyBreMci01",
+    "videoPublishedAt": "2026-12-06T17:15:02Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyFulAvl02",
+   "snippet": {
+    "publishedAt": "2026-12-06T17:21:40Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Fulham 2-0 Aston Villa | Premier League Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyFulAvl02"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyFulAvl02",
+    "videoPublishedAt": "2026-12-06T17:21:40Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyBreMciSh",
+   "snippet": {
+    "publishedAt": "2026-12-06T16:20:00Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Haaland's header! Brentford v Man City highlights #shorts",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyBreMciSh"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyBreMciSh",
+    "videoPublishedAt": "2026-12-06T16:20:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyPepPress",
+   "snippet": {
+    "publishedAt": "2026-12-06T18:02:11Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Pep Guardiola press conference after Brentford v Man City highlights reel",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyPepPress"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyPepPress",
+    "videoPublishedAt": "2026-12-06T18:02:11Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyBreMciX3",
+   "snippet": {
+    "publishedAt": "2026-12-06T21:00:00Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Brentford v Man City | Extended Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyBreMciX3"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyBreMciX3",
+    "videoPublishedAt": "2026-12-06T21:00:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyLivTot04",
+   "snippet": {
+    "publishedAt": "2026-12-06T19:48:30Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Late drama at Anfield | Liverpool 3-2 Tottenham | Premier League Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyLivTot04"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyLivTot04",
+    "videoPublishedAt": "2026-12-06T19:48:30Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyArsEve05",
+   "snippet": {
+    "publishedAt": "2026-12-06T17:24:00Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Arsenal 1-0 Everton | Premier League Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyArsEve05"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyArsEve05",
+    "videoPublishedAt": "2026-12-06T17:24:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyCheWol06",
+   "snippet": {
+    "publishedAt": "2026-12-06T17:26:00Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Chelsea 4-1 Wolves | Premier League Highlights",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyCheWol06"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyCheWol06",
+    "videoPublishedAt": "2026-12-06T17:26:00Z"
+   }
+  },
+  {
+   "kind": "youtube#playlistItem",
+   "id": "plskyPreview7",
+   "snippet": {
+    "publishedAt": "2026-12-06T09:00:00Z",
+    "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg",
+    "title": "Newcastle v Brighton preview: highlights to look out for",
+    "description": "",
+    "playlistId": "UUNAf1k0yIjyGu3k9BwAg3lg",
+    "resourceId": {
+     "kind": "youtube#video",
+     "videoId": "skyPreview7"
+    }
+   },
+   "contentDetails": {
+    "videoId": "skyPreview7",
+    "videoPublishedAt": "2026-12-06T09:00:00Z"
+   }
+  }
+ ],
+ "pageInfo": {
+  "totalResults": 9,
+  "resultsPerPage": 50
+ }
+}

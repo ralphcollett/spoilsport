@@ -1,0 +1,12 @@
+[
+  { "team": "AFC Bournemouth", "aliases": ["Bournemouth"] },
+  { "team": "Brighton & Hove Albion", "aliases": ["Brighton"] },
+  { "team": "Leeds United", "aliases": ["Leeds", "Leeds Utd"] },
+  { "team": "Manchester City", "aliases": ["Man City"] },
+  { "team": "Manchester United", "aliases": ["Man Utd", "Man United"] },
+  { "team": "Newcastle United", "aliases": ["Newcastle"] },
+  { "team": "Nottingham Forest", "aliases": ["Nott'm Forest", "Forest"] },
+  { "team": "Tottenham Hotspur", "aliases": ["Tottenham", "Spurs"] },
+  { "team": "West Ham United", "aliases": ["West Ham"] },
+  { "team": "Wolverhampton Wanderers", "aliases": ["Wolves"] }
+]

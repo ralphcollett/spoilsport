@@ -8,6 +8,14 @@ object SpoilerLeakCheck {
     private val scoreline = Regex("""(?<![\d\-–])\d{1,2}\s?[-–]\s?\d{1,2}(?![\d\-–])""")
 
     fun leaks(content: String): List<String> = scoreline.findAll(content).map { it.value }.toList()
+
+    /** Any of the given video titles appearing in the content, raw or HTML-escaped. */
+    fun titles(content: String, titles: Collection<String>): List<String> {
+        val haystack = content.lowercase()
+        return titles.filter { title ->
+            title.isNotBlank() && (title.lowercase() in haystack || title.escaped().lowercase() in haystack)
+        }
+    }
 }
 
 class SpoilerLeakException(page: String, leaks: List<String>) :

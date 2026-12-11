@@ -1,0 +1,91 @@
+package spoilsport
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import java.net.URLEncoder
+import java.time.Duration
+import java.time.Instant
+
+/** A video a Source has published. */
+data class Upload(val videoId: String, val title: String, val publishedAt: Instant, val sourceId: String)
+
+/** What the YouTube Data API says about a video's length and where it can be watched. */
+data class VideoDetails(
+    val videoId: String,
+    val duration: Duration,
+    val embeddable: Boolean,
+    val isPublic: Boolean,
+    val playableInUk: Boolean,
+)
+
+interface VideoGateway {
+    fun uploads(source: Source): List<Upload>
+    fun details(videoIds: Collection<String>): Map<String, VideoDetails>
+
+    /** Used when no YouTube API key is configured: finds nothing, so existing Pairings are kept as they are. */
+    object None : VideoGateway {
+        override fun uploads(source: Source) = emptyList<Upload>()
+        override fun details(videoIds: Collection<String>) = emptyMap<String, VideoDetails>()
+    }
+}
+
+/**
+ * Source Polling via the YouTube Data API v3. Reads a channel's uploads playlist (1 quota unit for the latest 50)
+ * rather than its RSS feed, which holds only 15 entries and is too shallow on a busy matchday.
+ */
+class YouTubeDataApi(
+    private val http: Http,
+    private val apiKey: String,
+    private val baseUrl: String = "https://www.googleapis.com/youtube/v3",
+) : VideoGateway {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    override fun uploads(source: Source): List<Upload> {
+        val playlistId = "UU" + source.channelId.removePrefix("UC")
+        val body = http.get("$baseUrl/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$playlistId&key=${enc(apiKey)}")
+            ?: return emptyList()
+        return items(body).map { item ->
+            val snippet = item.obj("snippet")
+            val content = item.obj("contentDetails")
+            Upload(
+                videoId = content.str("videoId"),
+                title = snippet.str("title"),
+                publishedAt = Instant.parse(content.strOrNull("videoPublishedAt") ?: snippet.str("publishedAt")),
+                sourceId = source.id,
+            )
+        }
+    }
+
+    override fun details(videoIds: Collection<String>): Map<String, VideoDetails> =
+        videoIds.distinct().chunked(50).flatMap { batch ->
+            val body = http.get("$baseUrl/videos?part=contentDetails,status&id=${batch.joinToString(",")}&key=${enc(apiKey)}")
+                ?: return@flatMap emptyList()
+            items(body).map { item ->
+                val content = item.obj("contentDetails")
+                val status = item.obj("status")
+                val region = content["regionRestriction"]?.jsonObject
+                val allowed = region?.get("allowed")?.jsonArray?.map { it.jsonPrimitive.content }
+                val blocked = region?.get("blocked")?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+                VideoDetails(
+                    videoId = item.str("id"),
+                    duration = Duration.parse(content.str("duration")),
+                    embeddable = status["embeddable"]?.jsonPrimitive?.boolean ?: false,
+                    isPublic = status.strOrNull("privacyStatus") == "public",
+                    playableInUk = (allowed == null || "GB" in allowed) && "GB" !in blocked,
+                )
+            }
+        }.associateBy { it.videoId }
+
+    private fun items(body: String): List<JsonObject> =
+        (json.parseToJsonElement(body).jsonObject["items"] as? JsonArray).orEmpty().map { it.jsonObject }
+
+    private fun JsonObject.obj(key: String) = getValue(key).jsonObject
+    private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
+    private fun JsonObject.strOrNull(key: String) = get(key)?.jsonPrimitive?.content
+    private fun enc(value: String) = URLEncoder.encode(value, Charsets.UTF_8)
+}
