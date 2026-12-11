@@ -1,0 +1,19 @@
+package spoilsport
+
+import java.time.Instant
+
+/** A single scheduled competitive meeting of two teams in a Competition. See GLOSSARY.md. */
+data class Fixture(
+    val id: String,
+    val homeTeam: String,
+    val awayTeam: String,
+    val competition: String,
+    val kickOff: Instant,
+    val status: FixtureStatus = FixtureStatus.SCHEDULED,
+)
+
+enum class FixtureStatus {
+    SCHEDULED,
+    POSTPONED,
+    ABANDONED,
+}

@@ -1,0 +1,10 @@
+[
+  { "homeTeam": "Arsenal", "awayTeam": "Everton", "competition": "Premier League", "daysFromToday": 0, "kickOff": "20:00" },
+  { "homeTeam": "Brentford", "awayTeam": "Manchester City", "competition": "Premier League", "daysFromToday": -1, "kickOff": "15:00" },
+  { "homeTeam": "Fulham", "awayTeam": "Aston Villa", "competition": "Premier League", "daysFromToday": -1, "kickOff": "15:00" },
+  { "homeTeam": "Liverpool", "awayTeam": "Tottenham Hotspur", "competition": "Premier League", "daysFromToday": -1, "kickOff": "17:30" },
+  { "homeTeam": "Chelsea", "awayTeam": "Leeds United", "competition": "League Cup", "daysFromToday": -3, "kickOff": "19:45" },
+  { "homeTeam": "Newcastle United", "awayTeam": "Brighton & Hove Albion", "competition": "Premier League", "daysFromToday": -4, "kickOff": "12:30", "status": "POSTPONED" },
+  { "homeTeam": "Manchester United", "awayTeam": "Bayern Munich", "competition": "Champions League", "daysFromToday": -5, "kickOff": "20:00" },
+  { "homeTeam": "Nottingham Forest", "awayTeam": "West Ham United", "competition": "Premier League", "daysFromToday": -9, "kickOff": "15:00" }
+]
