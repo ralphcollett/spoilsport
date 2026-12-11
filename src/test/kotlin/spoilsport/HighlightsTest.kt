@@ -104,7 +104,7 @@ class HighlightsTest {
         assertTrue(watch.select("img").isEmpty(), "no thumbnail")
         assertEquals("Play highlights", watch.selectFirst("#play")!!.text())
         assertEquals("skyBreMci01", String(Base64.getDecoder().decode(watch.selectFirst("#player")!!.attr("data-video"))))
-        assertTrue("controls=0" in watch.select("script").html())
+        assertTrue("controls: 0" in watch.select("script").html())
     }
 
     @Test
