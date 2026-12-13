@@ -12,7 +12,14 @@ data class Fixture(
     val competition: String,
     @Serializable(with = InstantSerializer::class) val kickOff: Instant,
     val status: FixtureStatus = FixtureStatus.SCHEDULED,
+    val section: String = Sections.MEN,
 )
+
+/** The names of the two Sections, as used in sections.json, sources.json and aliases.json. */
+object Sections {
+    const val MEN = "Men's"
+    const val WOMEN = "Women's"
+}
 
 enum class FixtureStatus {
     SCHEDULED,

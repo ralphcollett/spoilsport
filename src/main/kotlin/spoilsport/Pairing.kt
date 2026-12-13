@@ -14,33 +14,56 @@ data class PairedVideo(
     @Serializable(with = InstantSerializer::class) val uploadedAt: Instant,
 )
 
-/** A Source's test for whether one of its videos is a Fixture's Highlights. See GLOSSARY.md. */
+/**
+ * A Source's test, on title and upload time, for whether one of its videos is a Fixture's Highlights.
+ * See GLOSSARY.md. Length and playability are checked by [Pairing] for every Source alike.
+ */
 fun interface PairingRule {
-    fun matches(fixture: Fixture, upload: Upload, details: VideoDetails): Boolean
+    fun matches(fixture: Fixture, upload: Upload): Boolean
 }
 
-/**
- * The default Pairing Rule: uploaded within a day of kick-off, both teams named in the title (by name or Alias),
- * the title says "highlights", and the video is a typical highlights length (rules out Shorts and full replays).
- */
-class DefaultPairingRule(
-    private val aliases: Aliases,
-    private val window: Duration = Duration.ofHours(24),
-    private val shortest: Duration = Duration.ofMinutes(2),
-    private val longest: Duration = Duration.ofMinutes(20),
-) : PairingRule {
-    override fun matches(fixture: Fixture, upload: Upload, details: VideoDetails): Boolean {
-        val title = normalised(upload.title)
-        return !upload.publishedAt.isBefore(fixture.kickOff) &&
-            upload.publishedAt.isBefore(fixture.kickOff.plus(window)) &&
-            details.duration >= shortest && details.duration <= longest &&
-            containsWord(title, "highlights") &&
-            names(fixture.homeTeam, title) && names(fixture.awayTeam, title)
+/** The Pairing Rules a Source can use, named in sources.json. */
+@Serializable
+enum class PairingRuleKind {
+    /** Uploaded within a day of kick-off; the title says "highlights" and names both teams. */
+    STANDARD,
+
+    /** As [STANDARD], for channels whose highlights titles don't say "highlights" (e.g. the Emirates FA Cup). */
+    UNLABELLED,
+
+    /**
+     * For free-text titles (e.g. ESPN UK): names a Featured Team, uploaded between 90 minutes and 12 hours after
+     * kick-off. Such channels also talk about the other Section's football, so the title must mark the Section.
+     */
+    LOOSE,
+}
+
+/** Reads video titles: team names (with Aliases), the women's marker, and words that mean "not the Highlights". */
+class Titles(private val aliases: Aliases, private val featuredTeams: Set<String>) {
+
+    fun names(title: String, team: String, section: String): Boolean {
+        val text = normalised(title)
+        if (aliases.namesFor(team, section).any { containsWord(text, normalised(it)) }) return true
+        // Opponents from outside the Featured Teams go by many names ("RB Leipzig", "Leipzig"): any distinctive word will do.
+        return team !in featuredTeams && significantWords(team).any { containsWord(text, it) }
     }
 
-    private fun names(team: String, title: String) = aliases.namesFor(team).any { containsWord(title, normalised(it)) }
+    fun namesFeaturedTeam(title: String, fixture: Fixture): Boolean =
+        listOf(fixture.homeTeam, fixture.awayTeam).any { it in featuredTeams && names(title, it, fixture.section) }
 
-    private fun containsWord(text: String, phrase: String) = " $text ".contains(" $phrase ")
+    fun saysHighlights(title: String) = containsWord(normalised(title), "highlights")
+
+    fun saysWomen(title: String): Boolean = normalised(title).split(" ").any { it in WOMEN_MARKERS }
+
+    /** Other uploads about the same Fixture that are never its Highlights (see GLOSSARY.md: Highlights). */
+    fun isOtherFootage(title: String): Boolean {
+        val text = normalised(title)
+        return NOT_HIGHLIGHTS.any { containsWord(text, it) }
+    }
+
+    private fun significantWords(team: String) = normalised(team).split(" ").filter { it.length >= 4 && it !in GENERIC_WORDS }
+
+    private fun containsWord(text: String, phrase: String) = phrase.isNotEmpty() && " $text ".contains(" $phrase ")
 
     private fun normalised(text: String): String =
         Normalizer.normalize(text, Normalizer.Form.NFD)
@@ -48,17 +71,46 @@ class DefaultPairingRule(
             .lowercase()
             .replace(Regex("[^a-z0-9]+"), " ")
             .trim()
+
+    private companion object {
+        val WOMEN_MARKERS = setOf("women", "womens", "wfc", "lionesses", "wsl", "ladies")
+        val NOT_HIGHLIGHTS = listOf(
+            "extended", "key moments", "live", "full match", "press conference", "preview", "reaction", "interview", "shorts",
+        )
+        val GENERIC_WORDS = setOf("real", "club", "city", "united", "town", "sporting", "athletic", "atletico", "saint", "football", "calcio")
+    }
+}
+
+class PairingRules(private val titles: Titles) {
+    fun forSource(source: Source): PairingRule = when (source.rule) {
+        PairingRuleKind.STANDARD -> PairingRule { fixture, upload ->
+            withinADay(fixture, upload) && titles.saysHighlights(upload.title) && bothNamed(fixture, upload)
+        }
+        PairingRuleKind.UNLABELLED -> PairingRule { fixture, upload -> withinADay(fixture, upload) && bothNamed(fixture, upload) }
+        PairingRuleKind.LOOSE -> PairingRule { fixture, upload ->
+            val sinceKickOff = Duration.between(fixture.kickOff, upload.publishedAt)
+            sinceKickOff >= Duration.ofMinutes(90) && sinceKickOff < Duration.ofHours(12) && titles.namesFeaturedTeam(upload.title, fixture)
+        }
+    }
+
+    private fun withinADay(fixture: Fixture, upload: Upload) =
+        !upload.publishedAt.isBefore(fixture.kickOff) && upload.publishedAt.isBefore(fixture.kickOff.plus(Duration.ofHours(24)))
+
+    private fun bothNamed(fixture: Fixture, upload: Upload) =
+        titles.names(upload.title, fixture.homeTeam, fixture.section) && titles.names(upload.title, fixture.awayTeam, fixture.section)
 }
 
 /**
- * Pairing: finds Highlights for Fixtures that have none yet. One video per Fixture; within this ticket's single
- * Source the earliest qualifying upload wins. Existing Pairings are kept.
+ * Pairing: finds Highlights for Fixtures that have none yet. One video per Fixture; the earliest qualifying upload
+ * wins. Existing Pairings are kept. Video details are only fetched for uploads whose title already qualifies.
  */
-class Pairing(private val sources: List<Source>, private val rule: PairingRule) {
+class Pairing(private val sources: List<Source>, private val titles: Titles) {
+    private val rules = PairingRules(titles)
+
     fun pair(
         fixtures: List<Fixture>,
         uploads: List<Upload>,
-        details: Map<String, VideoDetails>,
+        details: (Collection<String>) -> Map<String, VideoDetails>,
         existing: Map<String, PairedVideo>,
         now: Instant,
     ): Map<String, PairedVideo> {
@@ -66,23 +118,42 @@ class Pairing(private val sources: List<Source>, private val rule: PairingRule) 
         val usedVideos = existing.values.map { it.videoId }.toMutableSet()
         val sourcesById = sources.associateBy { it.id }
 
-        val unpaired = fixtures
-            .filter { it.id !in paired && it.status == FixtureStatus.SCHEDULED && !it.kickOff.isAfter(now) }
-            .sortedBy { it.kickOff }
+        val candidates = awaitingHighlights(fixtures, existing.keys, now).associateWith { fixture ->
+            uploads.filter { upload ->
+                val source = sourcesById[upload.sourceId] ?: return@filter false
+                source.covers(fixture) &&
+                    (!source.marksSections || titles.saysWomen(upload.title) == (fixture.section == Sections.WOMEN)) &&
+                    !titles.isOtherFootage(upload.title) &&
+                    rules.forSource(source).matches(fixture, upload)
+            }
+        }.filterValues { it.isNotEmpty() }
+        if (candidates.isEmpty()) return paired
 
-        for (fixture in unpaired) {
-            val best = uploads
+        val info = details(candidates.values.flatten().map { it.videoId }.filter { it !in usedVideos }.distinct())
+        for ((fixture, uploadsForFixture) in candidates) {
+            val best = uploadsForFixture
                 .filter { it.videoId !in usedVideos }
-                .filter { sourcesById[it.sourceId]?.covers(fixture) == true }
-                .filter { upload ->
-                    val info = details[upload.videoId] ?: return@filter false
-                    info.isPublic && info.embeddable && info.playableInUk && rule.matches(fixture, upload, info)
-                }
+                .filter { upload -> info[upload.videoId]?.let(::watchable) == true }
                 .minByOrNull { it.publishedAt } ?: continue
-
             paired[fixture.id] = PairedVideo(fixture.id, best.videoId, best.sourceId, best.publishedAt)
             usedVideos += best.videoId
         }
         return paired
+    }
+
+    private fun watchable(video: VideoDetails) =
+        video.isPublic && video.embeddable && video.playableInUk && video.duration >= SHORTEST && video.duration <= LONGEST
+
+    companion object {
+        /** Typical highlights length: rules out Shorts and full replays. */
+        val SHORTEST: Duration = Duration.ofMinutes(2)
+        val LONGEST: Duration = Duration.ofMinutes(20)
+
+        /** Fixtures a Source could still supply Highlights for: played, not Postponed or Abandoned, within a day of kick-off. */
+        fun awaitingHighlights(fixtures: List<Fixture>, paired: Set<String>, now: Instant): List<Fixture> =
+            fixtures
+                .filter { it.id !in paired && it.status == FixtureStatus.SCHEDULED && !it.kickOff.isAfter(now) }
+                .filter { it.kickOff.isAfter(now.minus(Duration.ofHours(24))) }
+                .sortedBy { it.kickOff }
     }
 }

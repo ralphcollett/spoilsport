@@ -26,7 +26,7 @@ Everything that changes season to season is reviewable JSON in `src/main/resourc
 | File | What it holds |
 | --- | --- |
 | `sections.json` | Each Section (men's and women's): its Competitions, with their ESPN league, and its Featured Teams, by ESPN team ID |
-| `sources.json` | The YouTube channels watched for Highlights, and the Competitions each one covers |
+| `sources.json` | The YouTube channels watched for Highlights: the Competitions (or, for a club channel, the team) each one covers, its Sections, tier and Pairing Rule. A channel can be given by handle; its ID is looked up once and kept in `state.json` |
 | `aliases.json` | Other names teams go by in video titles, such as "Spurs" or "Man Utd" |
 
 When teams are promoted or relegated, update `sections.json`. Add an Alias for any team whose name ends in a suffix like "Town" or "City", or a test will fail.

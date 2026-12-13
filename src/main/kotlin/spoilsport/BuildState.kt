@@ -16,6 +16,8 @@ import kotlinx.serialization.json.Json
 data class BuildState(
     val pairings: List<PairedVideo> = emptyList(),
     val fixtureDays: List<FixtureDay> = emptyList(),
+    /** Channel ids already looked up for Sources configured by handle. */
+    val channels: Map<String, String> = emptyMap(),
 ) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 

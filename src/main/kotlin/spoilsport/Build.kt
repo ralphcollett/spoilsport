@@ -15,6 +15,7 @@ class Build(
     private val videos: VideoGateway = VideoGateway.None,
     private val sources: List<Source> = emptyList(),
     private val aliases: Aliases = Aliases(emptyList()),
+    private val featuredTeams: Set<String> = Config.featuredTeamNames(),
     private val previousState: () -> BuildState = { BuildState() },
     private val zone: ZoneId = UK,
 ) {
@@ -29,9 +30,14 @@ class Build(
         // Keep earlier Pairings only for Fixtures still in the Catch-up Window.
         val existing = previous.pairings.filter { it.fixtureId in listedIds }.associateBy { it.fixtureId }
 
-        val uploads = sources.flatMap { videos.uploads(it) }
-        val details = videos.details(uploads.map { it.videoId })
-        val pairings = Pairing(sources, DefaultPairingRule(aliases)).pair(listed, uploads, details, existing, now)
+        // Only poll Sources that could still supply Highlights for a Fixture waiting for them: keeps quota use low.
+        val channels = previous.channels.filterKeys { handle -> sources.any { it.handle == handle } }.toMutableMap()
+        val awaiting = Pairing.awaitingHighlights(listed, existing.keys, now)
+        val uploads = sources.filter { source -> awaiting.any { source.covers(it) } }.flatMap { source ->
+            val channelId = source.channelId ?: source.handle?.let { handle -> channels[handle] ?: resolve(handle)?.also { channels[handle] = it } }
+            if (channelId == null) emptyList() else videos.uploads(source, channelId)
+        }
+        val pairings = Pairing(sources, Titles(aliases, featuredTeams)).pair(listed, uploads, videos::details, existing, now)
 
         val pages = buildMap {
             put("index.html", ListPage(today = now.atZone(zone).toLocalDate(), zone = zone).render(listed, pairings.keys))
@@ -54,6 +60,13 @@ class Build(
             Files.createDirectories(file.parent)
             Files.writeString(file, content)
         }
-        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }, fetched.days).toJson())
+        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }, fetched.days, channels.toSortedMap()).toJson())
+    }
+
+    private fun resolve(handle: String): String? {
+        if (videos === VideoGateway.None) return null
+        val channelId = videos.channelId(handle)
+        if (channelId == null) System.err.println("No YouTube channel found for $handle") else println("Resolved $handle to $channelId")
+        return channelId
     }
 }

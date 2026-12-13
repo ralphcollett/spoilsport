@@ -24,13 +24,17 @@ data class VideoDetails(
 )
 
 interface VideoGateway {
-    fun uploads(source: Source): List<Upload>
+    fun uploads(source: Source, channelId: String): List<Upload>
     fun details(videoIds: Collection<String>): Map<String, VideoDetails>
+
+    /** The channel id behind a handle such as "@ITVSport", or null if there's no such channel. */
+    fun channelId(handle: String): String?
 
     /** Used when no YouTube API key is configured: finds nothing, so existing Pairings are kept as they are. */
     object None : VideoGateway {
-        override fun uploads(source: Source) = emptyList<Upload>()
+        override fun uploads(source: Source, channelId: String) = emptyList<Upload>()
         override fun details(videoIds: Collection<String>) = emptyMap<String, VideoDetails>()
+        override fun channelId(handle: String): String? = null
     }
 }
 
@@ -45,8 +49,8 @@ class YouTubeDataApi(
 ) : VideoGateway {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun uploads(source: Source): List<Upload> {
-        val playlistId = "UU" + source.channelId.removePrefix("UC")
+    override fun uploads(source: Source, channelId: String): List<Upload> {
+        val playlistId = "UU" + channelId.removePrefix("UC")
         val body = http.get("$baseUrl/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$playlistId&key=${enc(apiKey)}")
             ?: return emptyList()
         return items(body).map { item ->
@@ -80,6 +84,11 @@ class YouTubeDataApi(
                 )
             }
         }.associateBy { it.videoId }
+
+    override fun channelId(handle: String): String? {
+        val body = http.get("$baseUrl/channels?part=id&forHandle=${enc(handle)}&key=${enc(apiKey)}") ?: return null
+        return items(body).firstOrNull()?.str("id")
+    }
 
     private fun items(body: String): List<JsonObject> =
         (json.parseToJsonElement(body).jsonObject["items"] as? JsonArray).orEmpty().map { it.jsonObject }

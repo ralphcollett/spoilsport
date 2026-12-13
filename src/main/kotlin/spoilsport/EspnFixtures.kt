@@ -35,9 +35,9 @@ class EspnFixtures(
             .toList()
         val previous = cached.associateBy { it.feed to it.date }
 
-        val days = sections.flatMap { it.competitions }.flatMap { competition ->
+        val days = sections.flatMap { section -> section.competitions.map { section.section to it } }.flatMap { (section, competition) ->
             dates.map { date ->
-                previous[competition.espn to date]?.takeUnless { isStale(it, now) } ?: fetch(competition, date, now)
+                previous[competition.espn to date]?.takeUnless { isStale(it, now) } ?: fetch(section, competition, date, now)
             }
         }
 
@@ -59,13 +59,13 @@ class EspnFixtures(
         }
     }
 
-    private fun fetch(competition: CompetitionFeed, date: LocalDate, now: Instant): FixtureDay {
+    private fun fetch(section: String, competition: CompetitionFeed, date: LocalDate, now: Instant): FixtureDay {
         val body = http.get("$baseUrl/${competition.espn}/scoreboard?dates=${date.format(DateTimeFormatter.BASIC_ISO_DATE)}")
         val events = body?.let { json.decodeFromString<Scoreboard>(it).events }.orEmpty()
-        return FixtureDay(competition.espn, date, now, events.mapNotNull { it.toFixture(competition.name) })
+        return FixtureDay(competition.espn, date, now, events.mapNotNull { it.toFixture(section, competition.name) })
     }
 
-    private fun Event.toFixture(competitionName: String): Fixture? {
+    private fun Event.toFixture(section: String, competitionName: String): Fixture? {
         val sides = competitions.firstOrNull()?.competitors ?: return null
         val home = sides.firstOrNull { it.homeAway == "home" } ?: return null
         val away = sides.firstOrNull { it.homeAway == "away" } ?: return null
@@ -81,6 +81,7 @@ class EspnFixtures(
                 "STATUS_ABANDONED" -> FixtureStatus.ABANDONED
                 else -> FixtureStatus.SCHEDULED
             },
+            section = section,
         )
     }
 
