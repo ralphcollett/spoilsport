@@ -32,10 +32,11 @@ class Build(
 
         // Only poll Sources that could still supply Highlights for a Fixture waiting for them: keeps quota use low.
         val channels = previous.channels.filterKeys { handle -> sources.any { it.handle == handle } }.toMutableMap()
+        val polled = previous.polled.filterKeys { id -> sources.any { it.id == id } }.toMutableMap()
         val awaiting = Pairing.awaitingHighlights(listed, existing.keys, now)
-        val uploads = sources.filter { source -> awaiting.any { source.covers(it) } }.flatMap { source ->
+        val uploads = sources.filter { Pairing.shouldPoll(it, awaiting, polled[it.id]) }.flatMap { source ->
             val channelId = source.channelId ?: source.handle?.let { handle -> channels[handle] ?: resolve(handle)?.also { channels[handle] = it } }
-            if (channelId == null) emptyList() else videos.uploads(source, channelId)
+            if (channelId == null) emptyList() else videos.uploads(source, channelId).also { polled[source.id] = now }
         }
         val pairings = Pairing(sources, Titles(aliases, featuredTeams)).pair(listed, uploads, videos::details, existing, now)
 
@@ -60,7 +61,7 @@ class Build(
             Files.createDirectories(file.parent)
             Files.writeString(file, content)
         }
-        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }, fetched.days, channels.toSortedMap()).toJson())
+        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }, fetched.days, channels.toSortedMap(), polled.toSortedMap()).toJson())
     }
 
     private fun resolve(handle: String): String? {

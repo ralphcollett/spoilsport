@@ -18,6 +18,8 @@ data class BuildState(
     val fixtureDays: List<FixtureDay> = emptyList(),
     /** Channel ids already looked up for Sources configured by handle. */
     val channels: Map<String, String> = emptyMap(),
+    /** When each Source was last polled, so it's polled once more after a Fixture's upload window closes, then left. */
+    val polled: Map<String, @Serializable(with = InstantSerializer::class) java.time.Instant> = emptyMap(),
 ) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 

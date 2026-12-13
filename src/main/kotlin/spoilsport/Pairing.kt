@@ -96,7 +96,7 @@ class PairingRules(private val titles: Titles) {
     }
 
     private fun withinADay(fixture: Fixture, upload: Upload) =
-        !upload.publishedAt.isBefore(fixture.kickOff) && upload.publishedAt.isBefore(fixture.kickOff.plus(Duration.ofHours(24)))
+        !upload.publishedAt.isBefore(fixture.kickOff) && upload.publishedAt.isBefore(fixture.kickOff.plus(Pairing.UPLOAD_WINDOW))
 
     private fun bothNamed(fixture: Fixture, upload: Upload) =
         titles.names(upload.title, fixture.homeTeam, fixture.section) && titles.names(upload.title, fixture.awayTeam, fixture.section)
@@ -151,11 +151,20 @@ class Pairing(private val sources: List<Source>, private val titles: Titles) {
         val SHORTEST: Duration = Duration.ofMinutes(2)
         val LONGEST: Duration = Duration.ofMinutes(20)
 
-        /** Fixtures a Source could still supply Highlights for: played, not Postponed or Abandoned, within a day of kick-off. */
+        /** How long after kick-off a Source has to upload the Highlights (the Pairing Rules' latest upload time). */
+        val UPLOAD_WINDOW: Duration = Duration.ofHours(24)
+
+        /** Fixtures still without Highlights that have been played (not Postponed or Abandoned). */
         fun awaitingHighlights(fixtures: List<Fixture>, paired: Set<String>, now: Instant): List<Fixture> =
             fixtures
                 .filter { it.id !in paired && it.status == FixtureStatus.SCHEDULED && !it.kickOff.isAfter(now) }
-                .filter { it.kickOff.isAfter(now.minus(Duration.ofHours(24))) }
                 .sortedBy { it.kickOff }
+
+        /**
+         * Whether to poll a Source this run: while a Fixture it covers awaits Highlights, until the Source has been
+         * polled at least once after that Fixture's upload window closed. A new Source catches up in one poll.
+         */
+        fun shouldPoll(source: Source, awaiting: List<Fixture>, lastPolled: Instant?): Boolean =
+            awaiting.any { source.covers(it) && (lastPolled == null || lastPolled.isBefore(it.kickOff.plus(UPLOAD_WINDOW))) }
     }
 }

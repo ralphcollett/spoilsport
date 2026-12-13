@@ -140,6 +140,26 @@ class SourcesTest {
         assertEquals(expected, later.requested.count { "/playlistItems" in it })
     }
 
+    @Test
+    fun `a newly added Source catches up on Fixtures whose upload window has already closed`() {
+        val wednesday = Instant.parse("2026-12-09T09:00:00Z")
+        runBuild(fakeYouTube(), at = wednesday)
+
+        assertEquals("tntMunRbl1", state().pairings.single { it.fixtureId == "mun-rbl" }.videoId)
+    }
+
+    @Test
+    fun `a Source is polled until it has been checked once after a waiting Fixture's upload window closed`() {
+        val tnt = sources.single { it.id == "tnt-sports-football" }
+        val kickOff = Instant.parse("2026-12-06T20:00:00Z")
+        val waiting = listOf(fixture("mun-rbl", "Manchester United", "RB Leipzig", "Champions League", kickOff.toString()))
+
+        assertTrue(Pairing.shouldPoll(tnt, waiting, lastPolled = null), "never polled")
+        assertTrue(Pairing.shouldPoll(tnt, waiting, lastPolled = kickOff.plusSeconds(3600)), "polled during the window")
+        assertTrue(!Pairing.shouldPoll(tnt, waiting, lastPolled = kickOff.plusSeconds(25 * 3600)), "checked after the window closed")
+        assertTrue(!Pairing.shouldPoll(sources.single { it.id == "barclays-wsl" }, waiting, lastPolled = null), "doesn't cover it")
+    }
+
     private data class Video(val id: String, val title: String, val publishedAt: String, val minutes: Int)
 
     private fun video(id: String, title: String, publishedAt: String, minutes: Int = 6) = Video(id, title, publishedAt, minutes)

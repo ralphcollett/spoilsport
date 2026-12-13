@@ -125,7 +125,7 @@ class HighlightsTest {
         runBuild(later, now = now.plusSeconds(3600))
 
         assertEquals("Watch highlights", page("index.html").state("bre-mci"))
-        assertEquals(firstState, site.resolve(BuildState.FILE_NAME).readText())
+        assertEquals(BuildState.fromJson(firstState).pairings, state().pairings)
     }
 
     @Test
