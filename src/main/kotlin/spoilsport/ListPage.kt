@@ -5,29 +5,31 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Renders the Fixture list: grouped by day (newest first), then by Competition. */
+/**
+ * Renders the Fixture list: one list per Section (men's and women's, see [SectionToggle]), each grouped by day
+ * (newest first), then by Competition.
+ */
 class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
     private val dayFormat = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
     fun render(fixtures: List<Fixture>, available: Set<String> = emptySet()): String {
-        val days = fixtures
-            .groupBy { it.kickOff.atZone(zone).toLocalDate() }
-            .toSortedMap(reverseOrder())
-
-        val body = if (days.isEmpty()) {
-            """<p class="empty">No Fixtures in the last 7 days.</p>"""
-        } else {
-            days.entries.joinToString("\n") { (day, dayFixtures) -> renderDay(day, dayFixtures, available) }
+        val body = SectionToggle.ORDER.joinToString("\n") { section ->
+            val slug = SectionToggle.slug(section)
+            """<div class="section-list" id="section-$slug" data-section="$slug">
+              |<h2 class="visually-hidden">${section.escaped()}</h2>
+              |${renderSection(fixtures.filter { it.section == section }, available)}
+              |</div>""".trimMargin()
         }
 
         return """
             |<!DOCTYPE html>
-            |<html lang="en-GB">
+            |<html lang="en-GB" data-section="men">
             |<head>
             |<meta charset="utf-8">
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
+            |${SectionToggle.rememberedSectionScript}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; line-height: 1.4; }
             |h2 { margin-top: 2rem; border-bottom: 1px solid #ccc; }
@@ -38,16 +40,31 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |.teams { flex: 1; }
             |.state { color: #777; font-size: 0.9rem; }
             |.state a.watch { font-weight: 600; }
+            |.section-list { display: none; }
+            |html[data-section="men"] #section-men, html[data-section="women"] #section-women { display: block; }
+            |.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+            |${SectionToggle.css}
             |</style>
             |</head>
             |<body>
-            |<header><h1>Spoilsport</h1></header>
+            |<header><h1>Spoilsport</h1>
+            |${SectionToggle.nav()}
+            |</header>
             |<main>
             |$body
             |</main>
+            |${SectionToggle.script}
             |</body>
             |</html>
             |""".trimMargin()
+    }
+
+    private fun renderSection(fixtures: List<Fixture>, available: Set<String>): String {
+        val days = fixtures
+            .groupBy { it.kickOff.atZone(zone).toLocalDate() }
+            .toSortedMap(reverseOrder())
+        if (days.isEmpty()) return """<p class="empty">No Fixtures in the last 7 days.</p>"""
+        return days.entries.joinToString("\n") { (day, dayFixtures) -> renderDay(day, dayFixtures, available) }
     }
 
     private fun renderDay(day: LocalDate, fixtures: List<Fixture>, available: Set<String>): String {

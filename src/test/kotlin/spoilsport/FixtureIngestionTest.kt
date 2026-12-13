@@ -70,6 +70,31 @@ class FixtureIngestionTest {
     }
 
     @Test
+    fun `puts each Fixture in its Competition's Section`() {
+        val fixtures = gateway(RecordedEspn()).fixtures(CatchUpWindow.at(now)).associateBy { it.id }
+
+        assertEquals(Sections.MEN, fixtures.getValue("espn-401879209").section, "Premier League")
+        assertEquals(Sections.MEN, fixtures.getValue("espn-401915367").section, "Champions League")
+        assertEquals(Sections.WOMEN, fixtures.getValue("espn-401902848").section, "WSL")
+    }
+
+    @Test
+    fun `lists each Section's Fixtures and Competitions on its own`() {
+        val list = build(RecordedEspn())
+        val men = list.selectFirst("#section-men")!!
+        val women = list.selectFirst("#section-women")!!
+
+        assertTrue(men.selectFirst("[data-fixture-id=espn-401879209]") != null, "Premier League in the men's list")
+        assertNull(women.selectFirst("[data-fixture-id=espn-401879209]"))
+        assertTrue(women.selectFirst("[data-fixture-id=espn-401902848]") != null, "WSL in the women's list")
+        assertNull(men.selectFirst("[data-fixture-id=espn-401902848]"))
+        assertEquals(setOf("WSL"), women.select("section.competition h3").map { it.text() }.toSet())
+        assertTrue("WSL" !in men.select("section.competition h3").map { it.text() })
+        assertEquals("men", list.selectFirst("html")!!.attr("data-section"), "men's by default")
+        assertEquals(listOf("Men's", "Women's"), list.select("nav.section-toggle button").map { it.text() })
+    }
+
+    @Test
     fun `marks Postponed and Abandoned Fixtures`() {
         val http = RecordedEspn(
             mapOf(

@@ -27,7 +27,7 @@ class WatchPage(private val zone: ZoneId = UK) {
         val encodedVideo = Base64.getEncoder().encodeToString(video.videoId.toByteArray())
         return """
             |<!DOCTYPE html>
-            |<html lang="en-GB">
+            |<html lang="en-GB" data-section="${SectionToggle.slug(fixture.section)}">
             |<head>
             |<meta charset="utf-8">
             |<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,10 +46,12 @@ class WatchPage(private val zone: ZoneId = UK) {
             |.shield button { flex: none; background: transparent; color: #fff; border: 1px solid #fff8; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
             |.shield.faded { opacity: 0; pointer-events: none; }
             |.finished { padding: 2rem 1rem; text-align: center; background: #f2f2f2; }
+            |${SectionToggle.css}
             |</style>
             |</head>
             |<body>
             |<p><a href="../index.html">&larr; All Fixtures</a></p>
+            |${SectionToggle.nav(listHref = "../index.html")}
             |<main>
             |<h1 class="teams">$teams</h1>
             |<p><span class="competition">${fixture.competition.escaped()}</span> &middot; <span class="kick-off">${fixture.kickOff.atZone(zone).format(kickOffFormat)}</span></p>
@@ -71,6 +73,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |</div>
             |</template>
             |</main>
+            |${SectionToggle.script}
             |<script>
             |$SCRIPT
             |</script>
