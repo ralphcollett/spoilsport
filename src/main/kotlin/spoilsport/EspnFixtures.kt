@@ -37,7 +37,10 @@ class EspnFixtures(
 
         val days = sections.flatMap { section -> section.competitions.map { section.section to it } }.flatMap { (section, competition) ->
             dates.map { date ->
-                previous[competition.espn to date]?.takeUnless { isStale(it, now) } ?: fetch(section, competition, date, now)
+                previous[competition.espn to date]?.takeUnless { isStale(it, now) }
+                    // Section and name always come from today's configuration, not from what was cached.
+                    ?.let { day -> day.copy(fixtures = day.fixtures.map { it.copy(section = section, competition = competition.name) }) }
+                    ?: fetch(section, competition, date, now)
             }
         }
 

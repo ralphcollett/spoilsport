@@ -79,6 +79,19 @@ class FixtureIngestionTest {
     }
 
     @Test
+    fun `cached Fixtures take their Section and Competition name from the configuration`() {
+        build(RecordedEspn())
+        val cachedBeforeSections = state().let { st ->
+            st.copy(fixtureDays = st.fixtureDays.map { day -> day.copy(fixtures = day.fixtures.map { it.copy(section = Sections.MEN, competition = "old name") }) })
+        }
+        val list = build(RecordedEspn(), now = now.plus(Duration.ofHours(1)), previous = cachedBeforeSections)
+
+        val wsl = list.selectFirst("#section-women [data-fixture-id=espn-401902851]")
+        assertTrue(wsl != null, "a settled WSL day from the cache is in the women's list")
+        assertTrue("old name" !in list.select("h3").map { it.text() })
+    }
+
+    @Test
     fun `lists each Section's Fixtures and Competitions on its own`() {
         val list = build(RecordedEspn())
         val men = list.selectFirst("#section-men")!!
