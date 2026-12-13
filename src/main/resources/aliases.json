@@ -1,7 +1,13 @@
 [
   { "team": "AFC Bournemouth", "aliases": ["Bournemouth"] },
+  { "team": "Birmingham City", "aliases": ["Birmingham"] },
   { "team": "Brighton & Hove Albion", "aliases": ["Brighton"] },
+  { "team": "Charlton Athletic", "aliases": ["Charlton"] },
+  { "team": "Coventry City", "aliases": ["Coventry"] },
+  { "team": "Hull City", "aliases": ["Hull"] },
+  { "team": "Ipswich Town", "aliases": ["Ipswich"] },
   { "team": "Leeds United", "aliases": ["Leeds", "Leeds Utd"] },
+  { "team": "London City Lionesses", "aliases": ["London City"] },
   { "team": "Manchester City", "aliases": ["Man City"] },
   { "team": "Manchester United", "aliases": ["Man Utd", "Man United"] },
   { "team": "Newcastle United", "aliases": ["Newcastle"] },
