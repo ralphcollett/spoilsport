@@ -103,11 +103,13 @@ class PairingRules(private val titles: Titles) {
 }
 
 /**
- * Pairing: finds Highlights for Fixtures that have none yet. One video per Fixture; the earliest qualifying upload
- * wins. Existing Pairings are kept. Video details are only fetched for uploads whose title already qualifies.
+ * Pairing with Source Ranking: one video per Fixture, chosen by tier (1 beats 2 beats 3), then earliest upload.
+ * A Fixture paired from a lower tier switches when a better-tier video turns up; same-tier uploads never replace it.
+ * Video details are only fetched for uploads whose title already qualifies.
  */
 class Pairing(private val sources: List<Source>, private val titles: Titles) {
     private val rules = PairingRules(titles)
+    private val sourcesById = sources.associateBy { it.id }
 
     fun pair(
         fixtures: List<Fixture>,
@@ -117,13 +119,13 @@ class Pairing(private val sources: List<Source>, private val titles: Titles) {
         now: Instant,
     ): Map<String, PairedVideo> {
         val paired = existing.toMutableMap()
-        val usedVideos = existing.values.map { it.videoId }.toMutableSet()
-        val sourcesById = sources.associateBy { it.id }
 
-        val candidates = awaitingHighlights(fixtures, existing.keys, now).associateWith { fixture ->
+        val candidates = contested(fixtures, existing, now).associateWith { fixture ->
+            val toBeat = existing[fixture.id]?.let { tierOf(it.sourceId) } ?: Int.MAX_VALUE
             uploads.filter { upload ->
                 val source = sourcesById[upload.sourceId] ?: return@filter false
-                source.covers(fixture) &&
+                source.tier < toBeat &&
+                    source.covers(fixture) &&
                     (!source.marksSections || titles.saysWomen(upload.title) == (fixture.section == Sections.WOMEN)) &&
                     !titles.isOtherFootage(upload.title) &&
                     rules.forSource(source).matches(fixture, upload)
@@ -131,40 +133,51 @@ class Pairing(private val sources: List<Source>, private val titles: Titles) {
         }.filterValues { it.isNotEmpty() }
         if (candidates.isEmpty()) return paired
 
-        val info = details(candidates.values.flatten().map { it.videoId }.filter { it !in usedVideos }.distinct())
+        val info = details(candidates.values.flatten().map { it.videoId }.distinct())
         for ((fixture, uploadsForFixture) in candidates) {
+            val usedElsewhere = paired.filterKeys { it != fixture.id }.values.map { it.videoId }.toSet()
             val best = uploadsForFixture
-                .filter { it.videoId !in usedVideos }
+                .filter { it.videoId !in usedElsewhere }
                 .filter { upload -> info[upload.videoId]?.let(::watchable) == true }
-                .minByOrNull { it.publishedAt } ?: continue
+                .minWithOrNull(compareBy({ tierOf(it.sourceId) }, { it.publishedAt })) ?: continue
             paired[fixture.id] = PairedVideo(fixture.id, best.videoId, best.sourceId, best.publishedAt)
-            usedVideos += best.videoId
         }
         return paired
     }
+
+    /**
+     * Whether to poll a Source this run: while a played Fixture it covers has no Highlights, or only Highlights from
+     * a lower tier, until the Source has been polled at least once after that Fixture's upload window closed.
+     * A new Source catches up in one poll.
+     */
+    fun shouldPoll(source: Source, fixtures: List<Fixture>, existing: Map<String, PairedVideo>, lastPolled: Instant?, now: Instant): Boolean =
+        contested(fixtures, existing, now).any { fixture ->
+            source.covers(fixture) &&
+                source.tier < (existing[fixture.id]?.let { tierOf(it.sourceId) } ?: Int.MAX_VALUE) &&
+                (lastPolled == null || lastPolled.isBefore(fixture.kickOff.plus(UPLOAD_WINDOW)))
+        }
+
+    /** Played Fixtures (not Postponed or Abandoned) whose Highlights could still be found or bettered. */
+    private fun contested(fixtures: List<Fixture>, existing: Map<String, PairedVideo>, now: Instant): List<Fixture> =
+        fixtures
+            .filter { it.status == FixtureStatus.SCHEDULED && !it.kickOff.isAfter(now) }
+            .filter { fixture -> existing[fixture.id]?.let { tierOf(it.sourceId) > BEST_TIER } ?: true }
+            .sortedBy { it.kickOff }
+
+    /** A Pairing from a Source no longer configured ranks below every tier, so any configured Source replaces it. */
+    private fun tierOf(sourceId: String) = sourcesById[sourceId]?.tier ?: Int.MAX_VALUE
 
     private fun watchable(video: VideoDetails) =
         video.isPublic && video.embeddable && video.playableInUk && video.duration >= SHORTEST && video.duration <= LONGEST
 
     companion object {
+        const val BEST_TIER = 1
+
         /** Typical highlights length: rules out Shorts and full replays. */
         val SHORTEST: Duration = Duration.ofMinutes(2)
         val LONGEST: Duration = Duration.ofMinutes(20)
 
         /** How long after kick-off a Source has to upload the Highlights (the Pairing Rules' latest upload time). */
         val UPLOAD_WINDOW: Duration = Duration.ofHours(24)
-
-        /** Fixtures still without Highlights that have been played (not Postponed or Abandoned). */
-        fun awaitingHighlights(fixtures: List<Fixture>, paired: Set<String>, now: Instant): List<Fixture> =
-            fixtures
-                .filter { it.id !in paired && it.status == FixtureStatus.SCHEDULED && !it.kickOff.isAfter(now) }
-                .sortedBy { it.kickOff }
-
-        /**
-         * Whether to poll a Source this run: while a Fixture it covers awaits Highlights, until the Source has been
-         * polled at least once after that Fixture's upload window closed. A new Source catches up in one poll.
-         */
-        fun shouldPoll(source: Source, awaiting: List<Fixture>, lastPolled: Instant?): Boolean =
-            awaiting.any { source.covers(it) && (lastPolled == null || lastPolled.isBefore(it.kickOff.plus(UPLOAD_WINDOW))) }
     }
 }

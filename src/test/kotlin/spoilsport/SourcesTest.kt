@@ -132,12 +132,12 @@ class SourcesTest {
             assertTrue(unpromising !in detailIds, "$unpromising needn't be looked up")
         }
 
-        // Once everything is paired, the next run polls nothing at all.
-        val later = fakeYouTube()
-        runBuild(later, at = now.plusSeconds(900), previous = state())
-        val stillWaiting = Pairing.awaitingHighlights(fixtures, state().pairings.map { it.fixtureId }.toSet(), now)
-        val expected = sources.filter { s -> stillWaiting.any { s.covers(it) } }.size
-        assertEquals(expected, later.requested.count { "/playlistItems" in it })
+        // After one last check once every upload window has closed, nothing is polled any more.
+        val wednesday = Instant.parse("2026-12-09T09:00:00Z")
+        runBuild(fakeYouTube(), at = wednesday, previous = state())
+        val after = fakeYouTube()
+        runBuild(after, at = wednesday.plusSeconds(900), previous = state())
+        assertEquals(0, after.requested.count { "/playlistItems" in it })
     }
 
     @Test
@@ -150,22 +150,84 @@ class SourcesTest {
 
     @Test
     fun `a Source is polled until it has been checked once after a waiting Fixture's upload window closed`() {
+        val pairing = Pairing(sources, Titles(Config.aliases(), Config.featuredTeamNames()))
         val tnt = sources.single { it.id == "tnt-sports-football" }
         val kickOff = Instant.parse("2026-12-06T20:00:00Z")
-        val waiting = listOf(fixture("mun-rbl", "Manchester United", "RB Leipzig", "Champions League", kickOff.toString()))
+        val played = listOf(fixture("mun-rbl", "Manchester United", "RB Leipzig", "Champions League", kickOff.toString()))
+        val monday = kickOff.plusSeconds(13 * 3600)
+        fun polls(source: Source, lastPolled: Instant?, existing: Map<String, PairedVideo> = emptyMap()) =
+            pairing.shouldPoll(source, played, existing, lastPolled, monday)
 
-        assertTrue(Pairing.shouldPoll(tnt, waiting, lastPolled = null), "never polled")
-        assertTrue(Pairing.shouldPoll(tnt, waiting, lastPolled = kickOff.plusSeconds(3600)), "polled during the window")
-        assertTrue(!Pairing.shouldPoll(tnt, waiting, lastPolled = kickOff.plusSeconds(25 * 3600)), "checked after the window closed")
-        assertTrue(!Pairing.shouldPoll(sources.single { it.id == "barclays-wsl" }, waiting, lastPolled = null), "doesn't cover it")
+        assertTrue(polls(tnt, lastPolled = null), "never polled")
+        assertTrue(polls(tnt, lastPolled = kickOff.plusSeconds(3600)), "polled during the window")
+        assertTrue(!polls(tnt, lastPolled = kickOff.plusSeconds(25 * 3600)), "checked after the window closed")
+        assertTrue(!polls(sources.single { it.id == "barclays-wsl" }, lastPolled = null), "doesn't cover it")
+
+        val fromClub = mapOf("mun-rbl" to PairedVideo("mun-rbl", "munClub001", "club-manchester-united", kickOff.plusSeconds(7200)))
+        assertTrue(polls(tnt, lastPolled = kickOff.plusSeconds(3600), existing = fromClub), "could still beat a club video")
+        val fromTnt = mapOf("mun-rbl" to PairedVideo("mun-rbl", "tntMunRbl1", tnt.id, kickOff.plusSeconds(9600)))
+        assertTrue(!polls(tnt, lastPolled = kickOff.plusSeconds(3600), existing = fromTnt), "can't beat its own tier")
+        assertTrue(!polls(sources.single { it.id == "club-manchester-united" }, lastPolled = null, existing = fromTnt), "club is a lower tier")
     }
+
+    // Source Ranking, on the WSL's Arsenal v Everton (12:00): Barclays WSL is tier 1, Sky Sports WSL and BBC tier 2,
+    // the Arsenal channel tier 3.
+    private val club = video("arsWomen01", "HIGHLIGHTS | Arsenal Women v Everton (1-0)", "2026-12-06T13:55:00Z")
+    private val sky = video("skyArsEveW", "Russo Rocket! | Arsenal 1-0 Everton | WSL Highlights", "2026-12-06T14:10:00Z")
+    private val bbc = video("bbcArsEveW", "Russo Rocket Sinks Toffees | Arsenal 1-0 Everton | WSL", "2026-12-06T14:05:00Z")
+    private val barclays = video("bwslArsEve", "Russo Rocket Sinks Toffees | Arsenal v Everton | Highlights | Barclays WSL 26/27", "2026-12-06T14:30:00Z")
+
+    @Test
+    fun `a higher tier beats a lower one, whatever the upload order`() {
+        runBuild(fakeYouTube(mapOf("club-arsenal" to listOf(club), "sky-sports-wsl" to listOf(sky), "barclays-wsl" to listOf(barclays))))
+
+        assertEquals("bwslArsEve", highlights("ars-eve-w"))
+    }
+
+    @Test
+    fun `within a tier the earliest upload wins, and a later one doesn't replace it`() {
+        runBuild(fakeYouTube(mapOf("bbc-womens-football" to listOf(bbc))), at = Instant.parse("2026-12-06T14:20:00Z"))
+        assertEquals("bbcArsEveW", highlights("ars-eve-w"))
+
+        // By the next run BBC's video has dropped out of its busy playlist; Sky's, of the same tier, mustn't take over.
+        runBuild(fakeYouTube(mapOf("sky-sports-wsl" to listOf(sky))), previous = state())
+        assertEquals("bbcArsEveW", highlights("ars-eve-w"))
+    }
+
+    @Test
+    fun `a later higher-tier upload replaces the Highlights on the next run`() {
+        runBuild(fakeYouTube(mapOf("club-arsenal" to listOf(club))), at = Instant.parse("2026-12-06T14:00:00Z"))
+        assertEquals("arsWomen01", highlights("ars-eve-w"))
+
+        runBuild(fakeYouTube(mapOf("club-arsenal" to listOf(club), "sky-sports-wsl" to listOf(sky))), at = Instant.parse("2026-12-06T14:15:00Z"), previous = state())
+        assertEquals("skyArsEveW", highlights("ars-eve-w"))
+
+        runBuild(fakeYouTube(mapOf("club-arsenal" to listOf(club), "sky-sports-wsl" to listOf(sky), "barclays-wsl" to listOf(barclays))), previous = state())
+        assertEquals("bwslArsEve", highlights("ars-eve-w"))
+
+        // The watch page offers just the one video, and none of the others is mentioned anywhere.
+        val watch = org.jsoup.Jsoup.parse(site.resolve("fixtures/ars-eve-w.html").readText())
+        assertEquals(1, watch.select("[data-video]").size)
+        assertEquals("bwslArsEve", String(java.util.Base64.getDecoder().decode(watch.selectFirst("#player")!!.attr("data-video"))))
+        assertNoSpoilersInSite(site, titles = listOf(club, sky, barclays).map { it.title })
+        java.nio.file.Files.walk(site).use { files ->
+            files.filter { it.toString().endsWith(".html") }.forEach { page ->
+                for (other in listOf("arsWomen01", "skyArsEveW")) {
+                    val encoded = java.util.Base64.getEncoder().encodeToString(other.toByteArray())
+                    assertTrue(other !in page.readText() && encoded !in page.readText(), "$other appears in $page")
+                }
+            }
+        }
+    }
+
+    private fun highlights(fixtureId: String) = state().pairings.singleOrNull { it.fixtureId == fixtureId }?.videoId
 
     private data class Video(val id: String, val title: String, val publishedAt: String, val minutes: Int)
 
     private fun video(id: String, title: String, publishedAt: String, minutes: Int = 6) = Video(id, title, publishedAt, minutes)
 
     /** Each Source's channel is "UC" + its id (handles resolve the same way); unlisted channels have empty playlists. */
-    private fun fakeYouTube(): FakeHttp {
+    private fun fakeYouTube(channels: Map<String, List<Video>> = this.channels): FakeHttp {
         val http = FakeHttp()
         val all = channels.values.flatten()
         http.on("$api/videos") { detailsJson(all) }
