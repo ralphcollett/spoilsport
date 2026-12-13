@@ -1,10 +1,10 @@
 [
   {"id": "itv-sport", "name": "ITV Sport", "handle": "@ITVSport", "competitions": ["Nations League", "World Cup Qualifiers", "European Championship Qualifiers", "European Championship", "World Cup", "FA Cup"], "sections": ["Men's"], "tier": 1},
   {"id": "barclays-wsl", "name": "Barclays WSL", "handle": "@BarclaysWSL", "competitions": ["WSL", "WSL Cup"], "sections": ["Women's"], "tier": 1},
-  {"id": "bbc-womens-football", "name": "BBC Women's Football", "handle": "@BBCWomensFootball", "competitions": ["WSL", "Women's FA Cup", "Women's World Cup Qualifiers", "Women's World Cup", "Women's European Championship"], "sections": ["Women's"], "tier": 1},
-  {"id": "sky-sports-premier-league", "name": "Sky Sports Premier League", "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg", "competitions": ["Premier League"], "sections": ["Men's"], "tier": 2},
+    {"id": "sky-sports-premier-league", "name": "Sky Sports Premier League", "channelId": "UCNAf1k0yIjyGu3k9BwAg3lg", "competitions": ["Premier League"], "sections": ["Men's"], "tier": 2},
   {"id": "sky-sports-football", "name": "Sky Sports Football", "handle": "@SkySportsFootball", "competitions": ["League Cup"], "sections": ["Men's"], "tier": 2},
   {"id": "sky-sports-wsl", "name": "Sky Sports WSL", "handle": "@SkySportsWSL", "competitions": ["WSL", "WSL Cup"], "sections": ["Women's"], "tier": 2},
+  {"id": "bbc-womens-football", "name": "BBC Women's Football", "handle": "@BBCWomensFootball", "competitions": ["WSL", "Women's FA Cup", "Women's World Cup Qualifiers", "Women's World Cup", "Women's European Championship"], "sections": ["Women's"], "tier": 2, "rule": "UNLABELLED"},
   {"id": "tnt-sports-football", "name": "TNT Sports Football", "channelId": "UC4i_9WvfPRTuRWEaWyfKuFw", "competitions": ["Champions League", "Europa League", "Conference League", "Women's FA Cup"], "sections": ["Men's", "Women's"], "tier": 2},
   {"id": "emirates-fa-cup", "name": "The Emirates FA Cup", "channelId": "UCChcWqwYXCEs657MQ00qVWA", "competitions": ["FA Cup"], "sections": ["Men's"], "tier": 2, "rule": "UNLABELLED"},
   {"id": "womens-fa-cup", "name": "Adobe Women's FA Cup", "handle": "@AdobeWomensFACup", "competitions": ["Women's FA Cup"], "sections": ["Women's"], "tier": 2, "rule": "UNLABELLED"},

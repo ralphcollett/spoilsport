@@ -31,6 +31,8 @@ class SourcesTest {
         fixture("eng-ukr-w", "England", "Ukraine", "Women's World Cup Qualifiers", "2026-12-06T13:00:00Z", Sections.WOMEN),
         fixture("eng-srb", "England", "Serbia", "World Cup Qualifiers", "2026-12-06T17:00:00Z"),
         fixture("che-bar-w", "Chelsea", "Barcelona", "Women's Champions League", "2026-12-06T17:45:00Z", Sections.WOMEN),
+        fixture("mci-tot-w", "Manchester City", "Tottenham Hotspur", "WSL", "2026-12-06T14:00:00Z", Sections.WOMEN),
+        fixture("cry-mun", "Crystal Palace", "Manchester United", "Premier League", "2026-12-06T16:30:00Z"),
     )
 
     private val channels = mapOf(
@@ -58,6 +60,17 @@ class SourcesTest {
             video("engUkrW001", "A PERFECT Lionesses Home Display 🤩 England 3-0 Ukraine | FIFA Women's World Cup Qualifier Highlights", "2026-12-06T16:00:00Z"),
             video("engSrb0001", "Kane At The Double! | England 2-0 Serbia | World Cup Qualifier Highlights", "2026-12-06T19:30:00Z"),
         ),
+        // Never says "highlights"; streams whole Fixtures live too.
+        "bbc-womens-football" to listOf(
+            video("bbcLiveMci", "🔴 LIVE: Man City v Tottenham Hotspur | Women's Super League | Full Match", "2026-12-06T14:05:00Z", minutes = 15),
+            video("bbcMciTot1", "Shaw Double Sinks Spurs | Man City 2-0 Tottenham Hotspur | WSL", "2026-12-06T16:10:00Z"),
+        ),
+        // Academy sides and old Fixtures re-shown are never the senior team's Highlights.
+        "club-manchester-united" to listOf(
+            video("munU18Rbl1", "Man Utd U18s 3-1 Leipzig | Highlights | The Academy", "2026-12-06T21:00:00Z"),
+            video("munCryOld1", "OLISE MASTERCLASS 🪄🔥 | Crystal Palace 1-0 Manchester United | Classic Premier League Highlights", "2026-12-06T17:00:00Z"),
+            video("munCryMun1", "HIGHLIGHTS | Crystal Palace 1-2 Man Utd | Premier League", "2026-12-06T19:00:00Z"),
+        ),
         // Free-text titles; the channel also talks about men's football.
         "espn-uk" to listOf(
             video("espnNicol1", "‘STRUGGLING BIG TIME!’ Steve Nicol calls out Chelsea after defeat | ESPN FC", "2026-12-06T21:00:00Z"),
@@ -80,6 +93,8 @@ class SourcesTest {
                 "eng-ukr-w" to "engUkrW001",
                 "eng-srb" to "engSrb0001",
                 "che-bar-w" to "espnCheBar",
+                "mci-tot-w" to "bbcMciTot1",
+                "cry-mun" to "munCryMun1",
             ),
             state().pairings.associate { it.fixtureId to it.videoId },
         )

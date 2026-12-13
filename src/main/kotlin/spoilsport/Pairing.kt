@@ -76,6 +76,8 @@ class Titles(private val aliases: Aliases, private val featuredTeams: Set<String
         val WOMEN_MARKERS = setOf("women", "womens", "wfc", "lionesses", "wsl", "ladies")
         val NOT_HIGHLIGHTS = listOf(
             "extended", "key moments", "live", "full match", "press conference", "preview", "reaction", "interview", "shorts",
+            // Other teams of the same club, and old Fixtures re-shown.
+            "academy", "youth", "u18", "u18s", "u21", "u21s", "u23", "u23s", "classic",
         )
         val GENERIC_WORDS = setOf("real", "club", "city", "united", "town", "sporting", "athletic", "atletico", "saint", "football", "calcio")
     }
