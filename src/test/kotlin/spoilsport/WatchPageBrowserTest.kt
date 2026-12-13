@@ -30,7 +30,6 @@ class WatchPageBrowserTest {
 
     private lateinit var context: BrowserContext
     private lateinit var page: Page
-    private val requests = mutableListOf<String>()
 
     @BeforeEach
     fun setUp() {
@@ -51,7 +50,6 @@ class WatchPageBrowserTest {
             if (route.request().url() != "https://www.youtube.com/iframe_api") route.abort() else route.fallback()
         }
         page = context.newPage()
-        page.onRequest { requests += it.url() }
         page.navigate("$ORIGIN/fixtures/bre-mci.html")
     }
 
@@ -59,27 +57,69 @@ class WatchPageBrowserTest {
     fun tearDown() = context.close()
 
     @Test
-    fun `shows the warning and contacts nobody at YouTube before the click`() {
-        assertTrue(page.isVisible("#warning"))
-        assertTrue("title" in page.textContent("#warning")!!)
-        assertTrue(requests.none { "youtube" in it }, "requests before click: $requests")
-        assertEquals(0, page.locator("iframe").count())
-    }
-
-    @Test
-    fun `clicking play creates the player with controls hidden`() {
+    fun `starts playing as the page loads, with controls hidden`() {
         play()
 
         assertEquals("skyBreMci01", page.evaluate("__yt.options.videoId"))
         assertEquals(0, page.evaluate("__yt.options.playerVars.controls"))
+        assertEquals(1, page.evaluate("__yt.options.playerVars.autoplay"))
         assertEquals("https://www.youtube-nocookie.com", page.evaluate("__yt.options.host"))
+        assertTrue(page.isHidden("#play"), "no play button when autoplay works")
     }
 
     @Test
-    fun `nothing is drawn over the player`() {
+    fun `the spoiler shield covers the top of the player and explains itself`() {
         play()
+        val shield = page.locator("#shield").boundingBox()!!
+        val player = page.locator("#player").boundingBox()!!
 
-        assertEquals(listOf("IFRAME"), page.evaluate("[...document.getElementById('player').children].map(e => e.tagName)"))
+        assertTrue(page.isVisible("#shield"))
+        assertTrue("spoilers" in page.textContent("#shield")!!.lowercase() && "title" in page.textContent("#shield")!!)
+        assertEquals(player.y, shield.y, 0.5)
+        assertEquals(player.width, shield.width, 0.5)
+        assertTrue(shield.height >= 60, "tall enough to cover the title bar: ${shield.height}")
+        assertTrue(shield.height < player.height / 2, "leaves the picture visible")
+    }
+
+    @Test
+    fun `the shield stays while the title shows, fades, and comes back on pause`() {
+        play()
+        page.evaluate("__yt.time = 7")
+        page.waitForTimeout(400.0)
+        assertFalse(faded(), "still in the first seconds")
+
+        page.evaluate("__yt.time = 8")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+
+        page.evaluate("__yt.pause()")
+        assertFalse(faded(), "back while paused")
+        page.evaluate("__yt.resume(); __yt.time = 11")
+        page.waitForTimeout(400.0)
+        assertFalse(faded(), "title shows briefly after resuming")
+        page.evaluate("__yt.time = 12")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+    }
+
+    @Test
+    fun `the viewer can close the shield for good`() {
+        play()
+        page.click("#shield-close")
+        assertTrue(faded())
+
+        page.evaluate("__yt.pause()")
+        assertTrue(faded(), "stays closed on pause")
+    }
+
+    @Test
+    fun `offers a play button if the browser blocks autoplay`() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.reload()
+        page.waitForSelector("#play", Page.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000.0))
+
+        page.click("#play")
+        page.waitForSelector("#play", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(2, page.evaluate("__yt.playCalls"))
+        assertTrue(page.isVisible("#shield"))
     }
 
     @Test
@@ -122,10 +162,13 @@ class WatchPageBrowserTest {
         assertTrue(box.width >= 200 && box.height >= 200, "player was ${box.width} x ${box.height}")
     }
 
+    /** Waits for the player to load and start, as it does on its own. */
     private fun play() {
-        page.click("#play")
         page.waitForSelector("#yt-stub", Page.WaitForSelectorOptions().setState(WaitForSelectorState.ATTACHED))
+        page.waitForFunction("__yt.playCalls > 0")
     }
+
+    private fun faded() = page.evaluate("document.getElementById('shield').classList.contains('faded')") as Boolean
 
     private fun buildSite() {
         val http = FakeHttp()
