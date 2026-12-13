@@ -102,9 +102,17 @@ class PairingRules(private val titles: Titles) {
         titles.names(upload.title, fixture.homeTeam, fixture.section) && titles.names(upload.title, fixture.awayTeam, fixture.section)
 }
 
+/** The Highlights chosen per Fixture, the runner-up videos kept to fall back on, and any just Withdrawn. */
+data class PairingResult(
+    val pairings: Map<String, PairedVideo>,
+    val alternatives: List<PairedVideo>,
+    val withdrawn: List<PairedVideo> = emptyList(),
+)
+
 /**
  * Pairing with Source Ranking: one video per Fixture, chosen by tier (1 beats 2 beats 3), then earliest upload.
  * A Fixture paired from a lower tier switches when a better-tier video turns up; same-tier uploads never replace it.
+ * Other qualifying videos are kept as alternatives, so Withdrawn Highlights can fall back to the next best.
  * Video details are only fetched for uploads whose title already qualifies.
  */
 class Pairing(private val sources: List<Source>, private val titles: Titles) {
@@ -116,34 +124,60 @@ class Pairing(private val sources: List<Source>, private val titles: Titles) {
         uploads: List<Upload>,
         details: (Collection<String>) -> Map<String, VideoDetails>,
         existing: Map<String, PairedVideo>,
+        alternatives: List<PairedVideo>,
         now: Instant,
-    ): Map<String, PairedVideo> {
+    ): PairingResult {
         val paired = existing.toMutableMap()
+        val runnersUp = alternatives.toMutableList()
 
         val candidates = contested(fixtures, existing, now).associateWith { fixture ->
-            val toBeat = existing[fixture.id]?.let { tierOf(it.sourceId) } ?: Int.MAX_VALUE
             uploads.filter { upload ->
                 val source = sourcesById[upload.sourceId] ?: return@filter false
-                source.tier < toBeat &&
-                    source.covers(fixture) &&
+                source.covers(fixture) &&
                     (!source.marksSections || titles.saysWomen(upload.title) == (fixture.section == Sections.WOMEN)) &&
                     !titles.isOtherFootage(upload.title) &&
                     rules.forSource(source).matches(fixture, upload)
             }
         }.filterValues { it.isNotEmpty() }
-        if (candidates.isEmpty()) return paired
-
-        val info = details(candidates.values.flatten().map { it.videoId }.distinct())
-        for ((fixture, uploadsForFixture) in candidates) {
-            val usedElsewhere = paired.filterKeys { it != fixture.id }.values.map { it.videoId }.toSet()
-            val best = uploadsForFixture
-                .filter { it.videoId !in usedElsewhere }
-                .filter { upload -> info[upload.videoId]?.let(::watchable) == true }
-                .minWithOrNull(compareBy({ tierOf(it.sourceId) }, { it.publishedAt })) ?: continue
-            paired[fixture.id] = PairedVideo(fixture.id, best.videoId, best.sourceId, best.publishedAt)
+        if (candidates.isNotEmpty()) {
+            val info = details(candidates.values.flatten().map { it.videoId }.distinct())
+            for ((fixture, uploadsForFixture) in candidates) {
+                val usedElsewhere = paired.filterKeys { it != fixture.id }.values.map { it.videoId }.toSet()
+                val ranked = uploadsForFixture
+                    .filter { it.videoId !in usedElsewhere }
+                    .filter { upload -> info[upload.videoId]?.let(::watchable) == true }
+                    .map { PairedVideo(fixture.id, it.videoId, it.sourceId, it.publishedAt) }
+                    .sortedWith(ranking)
+                val best = ranked.firstOrNull() ?: continue
+                val incumbent = paired[fixture.id]
+                if (incumbent == null || tierOf(best.sourceId) < tierOf(incumbent.sourceId)) {
+                    paired[fixture.id] = best
+                    incumbent?.let { runnersUp += it }
+                }
+                runnersUp += ranked
+            }
         }
-        return paired
+        val chosen = paired.values.map { it.videoId }.toSet()
+        return PairingResult(paired, runnersUp.filter { it.videoId !in chosen }.distinctBy { it.videoId })
     }
+
+    /**
+     * Re-checks stored videos: current Highlights that are no longer watchable (removed, private, not embeddable or
+     * blocked in GB) are Withdrawn, and the Fixture falls back to its best still-watchable alternative, if any.
+     */
+    fun recheck(existing: Map<String, PairedVideo>, alternatives: List<PairedVideo>, details: Map<String, VideoDetails>): PairingResult {
+        fun stillWatchable(video: PairedVideo) = details[video.videoId]?.let { it.isPublic && it.embeddable && it.playableInUk } == true
+        val usable = alternatives.filter(::stillWatchable)
+        val withdrawn = existing.values.filterNot(::stillWatchable)
+        val pairings = existing.filterValues(::stillWatchable).toMutableMap()
+        for (gone in withdrawn) {
+            usable.filter { it.fixtureId == gone.fixtureId }.minWithOrNull(ranking)?.let { pairings[gone.fixtureId] = it }
+        }
+        val chosen = pairings.values.map { it.videoId }.toSet()
+        return PairingResult(pairings, usable.filter { it.videoId !in chosen }, withdrawn)
+    }
+
+    private val ranking: Comparator<PairedVideo> = compareBy({ tierOf(it.sourceId) }, { it.uploadedAt })
 
     /**
      * Whether to poll a Source this run: while a played Fixture it covers has no Highlights, or only Highlights from

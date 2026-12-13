@@ -121,6 +121,7 @@ class HighlightsTest {
 
         val later = FakeHttp()
             .onResource("https://www.googleapis.com/youtube/v3/playlistItems", "youtube/empty-playlist.json")
+            .onResource("https://www.googleapis.com/youtube/v3/videos", "youtube/sky-matchday-videos.json")
             .on(stateUrl) { firstState }
         runBuild(later, now = now.plusSeconds(3600))
 

@@ -20,6 +20,8 @@ data class BuildState(
     val channels: Map<String, String> = emptyMap(),
     /** When each Source was last polled, so it's polled once more after a Fixture's upload window closes, then left. */
     val polledAt: Map<String, @Serializable(with = InstantSerializer::class) java.time.Instant> = emptyMap(),
+    /** Other qualifying videos per Fixture, to fall back on if its Highlights are Withdrawn. */
+    val alternatives: List<PairedVideo> = emptyList(),
 ) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 

@@ -241,6 +241,69 @@ class SourcesTest {
         }
     }
 
+    // Withdrawn Highlights (issue #6), on the same Fixture: Barclays WSL's video is paired, the others are alternatives.
+    private val allFour = mapOf("club-arsenal" to listOf(club), "sky-sports-wsl" to listOf(sky), "bbc-womens-football" to listOf(bbc), "barclays-wsl" to listOf(barclays))
+
+    @Test
+    fun `removed Highlights are Withdrawn and fall back to the next best`() = assertFallsBack("removed")
+
+    @Test
+    fun `private Highlights are Withdrawn and fall back to the next best`() = assertFallsBack("private")
+
+    @Test
+    fun `Highlights no longer embeddable are Withdrawn and fall back to the next best`() = assertFallsBack("not embeddable")
+
+    @Test
+    fun `Highlights blocked in the UK are Withdrawn and fall back to the next best`() = assertFallsBack("blocked in GB")
+
+    private fun assertFallsBack(cause: String) {
+        runBuild(fakeYouTube(allFour))
+        assertEquals("bwslArsEve", highlights("ars-eve-w"))
+
+        runBuild(fakeYouTube(allFour, broken = mapOf("bwslArsEve" to cause)), at = now.plusSeconds(900), previous = state())
+
+        assertEquals("bbcArsEveW", highlights("ars-eve-w"), "tier 2, earlier than Sky's")
+        val watch = org.jsoup.Jsoup.parse(site.resolve("fixtures/ars-eve-w.html").readText())
+        assertEquals("bbcArsEveW", String(java.util.Base64.getDecoder().decode(watch.selectFirst("#player")!!.attr("data-video"))))
+        assertTrue(state().alternatives.none { it.videoId == "bwslArsEve" }, "a Withdrawn video isn't kept to fall back on")
+    }
+
+    @Test
+    fun `without an alternative, a Withdrawn Fixture goes back to No Highlights yet`() {
+        val onlyBarclays = mapOf("barclays-wsl" to listOf(barclays))
+        runBuild(fakeYouTube(onlyBarclays))
+        assertEquals("bwslArsEve", highlights("ars-eve-w"))
+
+        val out = site.resolve("next")
+        Build(
+            fixtures = { fixtures },
+            clock = Clock.fixed(now.plusSeconds(900), ZoneOffset.UTC),
+            videos = YouTubeDataApi(fakeYouTube(onlyBarclays, broken = mapOf("bwslArsEve" to "removed")), apiKey = "test-key"),
+            sources = sources,
+            aliases = Config.aliases(),
+            previousState = { state() },
+        ).run(out)
+
+        val list = org.jsoup.Jsoup.parse(out.resolve("index.html").readText())
+        assertEquals("No Highlights yet", list.selectFirst("[data-fixture-id=ars-eve-w] .state")!!.text())
+        assertTrue(!java.nio.file.Files.exists(out.resolve("fixtures/ars-eve-w.html")), "no broken player to land on")
+    }
+
+    @Test
+    fun `a Withdrawn video isn't paired again while it stays unwatchable`() {
+        val duringTheWindow = Instant.parse("2026-12-06T15:00:00Z")
+        runBuild(fakeYouTube(mapOf("barclays-wsl" to listOf(barclays))), at = duringTheWindow)
+        assertEquals("bwslArsEve", highlights("ars-eve-w"))
+
+        // Still in Barclays WSL's playlist, and the Source is still polled, but now private.
+        val broken = fakeYouTube(mapOf("barclays-wsl" to listOf(barclays)), broken = mapOf("bwslArsEve" to "private"))
+        runBuild(broken, at = duringTheWindow.plusSeconds(900), previous = state())
+        assertEquals(null, highlights("ars-eve-w"))
+        runBuild(broken, at = duringTheWindow.plusSeconds(1800), previous = state())
+        assertEquals(null, highlights("ars-eve-w"))
+        assertTrue(broken.requested.any { "/playlistItems" in it }, "the Source was polled")
+    }
+
     private fun highlights(fixtureId: String) = state().pairings.singleOrNull { it.fixtureId == fixtureId }?.videoId
 
     private data class Video(val id: String, val title: String, val publishedAt: String, val minutes: Int)
@@ -249,10 +312,17 @@ class SourcesTest {
 
     /** Each Source's channel is "UC" + its id (handles resolve the same way); unlisted channels have empty playlists. */
     /** [olderPages] are a channel's further pages of uploads, reached with "&pageToken=p2", "p3" and so on. */
-    private fun fakeYouTube(channels: Map<String, List<Video>> = this.channels, olderPages: Map<String, List<List<Video>>> = emptyMap()): FakeHttp {
+    /** [broken] makes videos unwatchable: "removed", "private", "not embeddable" or "blocked in GB". */
+    private fun fakeYouTube(
+        channels: Map<String, List<Video>> = this.channels,
+        olderPages: Map<String, List<List<Video>>> = emptyMap(),
+        broken: Map<String, String> = emptyMap(),
+    ): FakeHttp {
         val http = FakeHttp()
-        val all = channels.values.flatten() + olderPages.values.flatten().flatten()
-        http.on("$api/videos") { detailsJson(all) }
+        // Videos still exist after dropping off a playlist, so details cover every video in the test.
+        val all = (channels.values.flatten() + olderPages.values.flatten().flatten() + this.channels.values.flatten() + listOf(club, sky, bbc, barclays))
+            .distinctBy { it.id }
+        http.on("$api/videos") { detailsJson(all, broken) }
         for (source in sources) {
             val channelId = source.channelId ?: "UC" + source.id.removePrefix("club-").replace("-", "")
             source.handle?.let { handle -> http.on("$api/channels?part=id&forHandle=${java.net.URLEncoder.encode(handle, Charsets.UTF_8)}") { """{"items": [{"id": "$channelId"}]}""" } }
@@ -274,9 +344,14 @@ class SourcesTest {
         """{"snippet": {"title": ${quote(it.title)}, "publishedAt": "${it.publishedAt}"}, "contentDetails": {"videoId": "${it.id}", "videoPublishedAt": "${it.publishedAt}"}}"""
     }
 
-    private fun detailsJson(videos: List<Video>) = videos.joinToString(prefix = """{"items": [""", postfix = "]}") {
-        """{"id": "${it.id}", "contentDetails": {"duration": "PT${it.minutes}M"}, "status": {"embeddable": true, "privacyStatus": "public"}}"""
-    }
+    private fun detailsJson(videos: List<Video>, broken: Map<String, String> = emptyMap()) =
+        videos.filter { broken[it.id] != "removed" }.joinToString(prefix = """{"items": [""", postfix = "]}") {
+            val cause = broken[it.id]
+            val region = if (cause == "blocked in GB") """, "regionRestriction": {"blocked": ["GB", "IE"]}""" else ""
+            val embeddable = cause != "not embeddable"
+            val privacy = if (cause == "private") "private" else "public"
+            """{"id": "${it.id}", "contentDetails": {"duration": "PT${it.minutes}M"$region}, "status": {"embeddable": $embeddable, "privacyStatus": "$privacy"}}"""
+        }
 
     private fun quote(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
