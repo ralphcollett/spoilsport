@@ -148,14 +148,17 @@ class Pairing(private val sources: List<Source>, private val titles: Titles) {
     /**
      * Whether to poll a Source this run: while a played Fixture it covers has no Highlights, or only Highlights from
      * a lower tier, until the Source has been polled at least once after that Fixture's upload window closed.
-     * A new Source catches up in one poll.
+     * A new Source catches up in one poll. Returns the earliest such kick-off (how far back to look), or null.
      */
-    fun shouldPoll(source: Source, fixtures: List<Fixture>, existing: Map<String, PairedVideo>, lastPolled: Instant?, now: Instant): Boolean =
-        contested(fixtures, existing, now).any { fixture ->
+    fun pollFrom(source: Source, fixtures: List<Fixture>, existing: Map<String, PairedVideo>, lastPolled: Instant?, now: Instant): Instant? =
+        contested(fixtures, existing, now).filter { fixture ->
             source.covers(fixture) &&
                 source.tier < (existing[fixture.id]?.let { tierOf(it.sourceId) } ?: Int.MAX_VALUE) &&
                 (lastPolled == null || lastPolled.isBefore(fixture.kickOff.plus(UPLOAD_WINDOW)))
-        }
+        }.minOfOrNull { it.kickOff }
+
+    fun shouldPoll(source: Source, fixtures: List<Fixture>, existing: Map<String, PairedVideo>, lastPolled: Instant?, now: Instant): Boolean =
+        pollFrom(source, fixtures, existing, lastPolled, now) != null
 
     /** Played Fixtures (not Postponed or Abandoned) whose Highlights could still be found or bettered. */
     private fun contested(fixtures: List<Fixture>, existing: Map<String, PairedVideo>, now: Instant): List<Fixture> =

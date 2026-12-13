@@ -149,6 +149,27 @@ class SourcesTest {
     }
 
     @Test
+    fun `catching up pages back through a busy channel's uploads, but no further than needed`() {
+        val wednesday = Instant.parse("2026-12-09T09:00:00Z")
+        val recentClips = (1..50).map { video("tntClip%04d".format(it), "Haaland voice note #$it", "2026-12-08T23:%02d:00Z".format(it % 60)) }
+        val http = fakeYouTube(
+            channels = mapOf("tnt-sports-football" to recentClips),
+            olderPages = mapOf(
+                "tnt-sports-football" to listOf(
+                    channels.getValue("tnt-sports-football"),
+                    listOf(video("tntOld0001", "Older", "2026-12-01T12:00:00Z")),
+                    listOf(video("tntOld0002", "Older still", "2026-11-24T12:00:00Z")),
+                ),
+            ),
+        )
+        runBuild(http, at = wednesday)
+
+        assertEquals("tntMunRbl1", highlights("mun-rbl"))
+        val tntPages = http.requested.filter { "/playlistItems" in it && "UU4i_9WvfPRTuRWEaWyfKuFw" in it }
+        assertEquals(3, tntPages.size, "page 3 reaches back past TNT's earliest waiting kick-off (Sunday 13:30), so no page 4")
+    }
+
+    @Test
     fun `a Source is polled until it has been checked once after a waiting Fixture's upload window closed`() {
         val pairing = Pairing(sources, Titles(Config.aliases(), Config.featuredTeamNames()))
         val tnt = sources.single { it.id == "tnt-sports-football" }
@@ -227,22 +248,29 @@ class SourcesTest {
     private fun video(id: String, title: String, publishedAt: String, minutes: Int = 6) = Video(id, title, publishedAt, minutes)
 
     /** Each Source's channel is "UC" + its id (handles resolve the same way); unlisted channels have empty playlists. */
-    private fun fakeYouTube(channels: Map<String, List<Video>> = this.channels): FakeHttp {
+    /** [olderPages] are a channel's further pages of uploads, reached with "&pageToken=p2", "p3" and so on. */
+    private fun fakeYouTube(channels: Map<String, List<Video>> = this.channels, olderPages: Map<String, List<List<Video>>> = emptyMap()): FakeHttp {
         val http = FakeHttp()
-        val all = channels.values.flatten()
+        val all = channels.values.flatten() + olderPages.values.flatten().flatten()
         http.on("$api/videos") { detailsJson(all) }
         for (source in sources) {
             val channelId = source.channelId ?: "UC" + source.id.removePrefix("club-").replace("-", "")
             source.handle?.let { handle -> http.on("$api/channels?part=id&forHandle=${java.net.URLEncoder.encode(handle, Charsets.UTF_8)}") { """{"items": [{"id": "$channelId"}]}""" } }
-            http.on("$api/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=UU${channelId.removePrefix("UC")}") {
-                playlistJson(channels[source.id].orEmpty())
+            val playlist = "$api/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=UU${channelId.removePrefix("UC")}"
+            val pages = listOf(channels[source.id].orEmpty()) + olderPages[source.id].orEmpty()
+            // Later pages first: their URLs extend the first page's, and the first matching route wins.
+            for (n in pages.indices.reversed()) {
+                val next = if (n + 1 < pages.size) "p${n + 2}" else null
+                http.on(if (n == 0) playlist else "$playlist&key=test-key&pageToken=p${n + 1}") { playlistJson(pages[n], next) }
             }
         }
         http.on("$api/channels") { """{"items": []}""" }
         return http
     }
 
-    private fun playlistJson(videos: List<Video>) = videos.joinToString(prefix = """{"items": [""", postfix = "]}") {
+    private fun playlistJson(videos: List<Video>, nextPageToken: String? = null) = videos.joinToString(
+        prefix = """{${nextPageToken?.let { "\"nextPageToken\": \"$it\", " } ?: ""}"items": [""", postfix = "]}",
+    ) {
         """{"snippet": {"title": ${quote(it.title)}, "publishedAt": "${it.publishedAt}"}, "contentDetails": {"videoId": "${it.id}", "videoPublishedAt": "${it.publishedAt}"}}"""
     }
 

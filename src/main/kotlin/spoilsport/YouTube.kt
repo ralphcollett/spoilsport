@@ -24,7 +24,8 @@ data class VideoDetails(
 )
 
 interface VideoGateway {
-    fun uploads(source: Source, channelId: String): List<Upload>
+    /** The channel's uploads, newest first, reaching back at least to [since] where the channel allows. */
+    fun uploads(source: Source, channelId: String, since: Instant): List<Upload>
     fun details(videoIds: Collection<String>): Map<String, VideoDetails>
 
     /** The channel id behind a handle such as "@ITVSport", or null if there's no such channel. */
@@ -32,15 +33,16 @@ interface VideoGateway {
 
     /** Used when no YouTube API key is configured: finds nothing, so existing Pairings are kept as they are. */
     object None : VideoGateway {
-        override fun uploads(source: Source, channelId: String) = emptyList<Upload>()
+        override fun uploads(source: Source, channelId: String, since: Instant) = emptyList<Upload>()
         override fun details(videoIds: Collection<String>) = emptyMap<String, VideoDetails>()
         override fun channelId(handle: String): String? = null
     }
 }
 
 /**
- * Source Polling via the YouTube Data API v3. Reads a channel's uploads playlist (1 quota unit for the latest 50)
- * rather than its RSS feed, which holds only 15 entries and is too shallow on a busy matchday.
+ * Source Polling via the YouTube Data API v3. Reads a channel's uploads playlist (1 quota unit per page of 50)
+ * rather than its RSS feed, which holds only 15 entries and is too shallow on a busy matchday. Usually one page is
+ * enough; when catching up on older Fixtures it pages back, up to [MAX_PAGES].
  */
 class YouTubeDataApi(
     private val http: Http,
@@ -49,20 +51,28 @@ class YouTubeDataApi(
 ) : VideoGateway {
     private val json = Json { ignoreUnknownKeys = true }
 
-    override fun uploads(source: Source, channelId: String): List<Upload> {
+    override fun uploads(source: Source, channelId: String, since: Instant): List<Upload> {
         val playlistId = "UU" + channelId.removePrefix("UC")
-        val body = http.get("$baseUrl/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$playlistId&key=${enc(apiKey)}")
-            ?: return emptyList()
-        return items(body).map { item ->
-            val snippet = item.obj("snippet")
-            val content = item.obj("contentDetails")
-            Upload(
-                videoId = content.str("videoId"),
-                title = snippet.str("title"),
-                publishedAt = Instant.parse(content.strOrNull("videoPublishedAt") ?: snippet.str("publishedAt")),
-                sourceId = source.id,
-            )
+        val uploads = mutableListOf<Upload>()
+        var pageToken: String? = null
+        for (page in 1..MAX_PAGES) {
+            val url = "$baseUrl/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$playlistId&key=${enc(apiKey)}" +
+                (pageToken?.let { "&pageToken=${enc(it)}" } ?: "")
+            val body = http.get(url) ?: break
+            uploads += items(body).map { item ->
+                val snippet = item.obj("snippet")
+                val content = item.obj("contentDetails")
+                Upload(
+                    videoId = content.str("videoId"),
+                    title = snippet.str("title"),
+                    publishedAt = Instant.parse(content.strOrNull("videoPublishedAt") ?: snippet.str("publishedAt")),
+                    sourceId = source.id,
+                )
+            }
+            pageToken = json.parseToJsonElement(body).jsonObject.strOrNull("nextPageToken")
+            if (pageToken == null || uploads.isEmpty() || uploads.minOf { it.publishedAt }.isBefore(since)) break
         }
+        return uploads
     }
 
     override fun details(videoIds: Collection<String>): Map<String, VideoDetails> =
@@ -97,4 +107,9 @@ class YouTubeDataApi(
     private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
     private fun JsonObject.strOrNull(key: String) = get(key)?.jsonPrimitive?.content
     private fun enc(value: String) = URLEncoder.encode(value, Charsets.UTF_8)
+
+    companion object {
+        /** How many pages of 50 uploads to read at most, when catching up on older Fixtures. */
+        const val MAX_PAGES = 5
+    }
 }

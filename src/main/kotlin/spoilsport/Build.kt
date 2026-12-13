@@ -32,11 +32,12 @@ class Build(
 
         // Only poll Sources that could still supply Highlights for a Fixture waiting for them: keeps quota use low.
         val channels = previous.channels.filterKeys { handle -> sources.any { it.handle == handle } }.toMutableMap()
-        val polled = previous.lastPolled.filterKeys { id -> sources.any { it.id == id } }.toMutableMap()
+        val polled = previous.polledAt.filterKeys { id -> sources.any { it.id == id } }.toMutableMap()
         val pairing = Pairing(sources, Titles(aliases, featuredTeams))
-        val uploads = sources.filter { pairing.shouldPoll(it, listed, existing, polled[it.id], now) }.flatMap { source ->
+        val uploads = sources.flatMap { source ->
+            val since = pairing.pollFrom(source, listed, existing, polled[source.id], now) ?: return@flatMap emptyList()
             val channelId = source.channelId ?: source.handle?.let { handle -> channels[handle] ?: resolve(handle)?.also { channels[handle] = it } }
-            if (channelId == null) emptyList() else videos.uploads(source, channelId).also { polled[source.id] = now }
+            if (channelId == null) emptyList() else videos.uploads(source, channelId, since).also { polled[source.id] = now }
         }
         val pairings = pairing.pair(listed, uploads, videos::details, existing, now)
 
