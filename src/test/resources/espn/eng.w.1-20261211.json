@@ -1,0 +1,64 @@
+{
+ "events": [
+  {
+   "id": "401902851",
+   "date": "2026-12-11T19:00Z",
+   "name": "Arsenal at Everton",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "19972",
+        "displayName": "Everton"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "19973",
+        "displayName": "Arsenal"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401902846",
+   "date": "2026-12-11T19:00Z",
+   "name": "Charlton Athletic at Tottenham Hotspur",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "20062",
+        "displayName": "Tottenham Hotspur"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21035",
+        "displayName": "Charlton Athletic"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

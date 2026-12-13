@@ -32,6 +32,8 @@ object Config {
 
     fun aliases(): Aliases = Aliases(json.decodeFromString(resource("aliases.json")))
 
+    fun sections(): List<SectionConfig> = json.decodeFromString(resource("sections.json"))
+
     private fun resource(name: String): String =
         requireNotNull(Config::class.java.classLoader.getResource(name)) { "Missing resource $name" }.readText()
 }

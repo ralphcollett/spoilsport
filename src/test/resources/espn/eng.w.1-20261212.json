@@ -1,0 +1,34 @@
+{
+ "events": [
+  {
+   "id": "401902848",
+   "date": "2026-12-12T12:45Z",
+   "name": "London City Lionesses at Chelsea",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "19970",
+        "displayName": "Chelsea"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21053",
+        "displayName": "London City Lionesses"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

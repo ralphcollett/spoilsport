@@ -21,11 +21,13 @@ class Build(
     fun run(outputDir: Path) {
         val now = clock.instant()
         val window = CatchUpWindow.at(now, zone)
-        val listed = fixtures.fixtures(window).filter { it.kickOff in window }
+        val previous = previousState()
+        val fetched = fixtures.refresh(window, previous.fixtureDays)
+        val listed = fetched.fixtures.filter { it.kickOff in window }
         val listedIds = listed.map { it.id }.toSet()
 
         // Keep earlier Pairings only for Fixtures still in the Catch-up Window.
-        val existing = previousState().pairings.filter { it.fixtureId in listedIds }.associateBy { it.fixtureId }
+        val existing = previous.pairings.filter { it.fixtureId in listedIds }.associateBy { it.fixtureId }
 
         val uploads = sources.flatMap { videos.uploads(it) }
         val details = videos.details(uploads.map { it.videoId })
@@ -52,6 +54,6 @@ class Build(
             Files.createDirectories(file.parent)
             Files.writeString(file, content)
         }
-        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }).toJson())
+        Files.writeString(outputDir.resolve(BuildState.FILE_NAME), BuildState(pairings.values.sortedBy { it.fixtureId }, fetched.days).toJson())
     }
 }

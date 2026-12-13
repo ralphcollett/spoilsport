@@ -1,0 +1,94 @@
+{
+ "events": [
+  {
+   "id": "401879212",
+   "date": "2026-12-06T14:00Z",
+   "name": "Fulham at Everton",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "368",
+        "displayName": "Everton"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "370",
+        "displayName": "Fulham"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878748",
+   "date": "2026-12-06T14:00Z",
+   "name": "Sunderland at Newcastle United",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "361",
+        "displayName": "Newcastle United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "366",
+        "displayName": "Sunderland"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879209",
+   "date": "2026-12-06T16:30Z",
+   "name": "Arsenal at Tottenham Hotspur",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "367",
+        "displayName": "Tottenham Hotspur"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "359",
+        "displayName": "Arsenal"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

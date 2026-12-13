@@ -1,0 +1,214 @@
+{
+ "events": [
+  {
+   "id": "401879213",
+   "date": "2026-12-05T12:30Z",
+   "name": "Liverpool at Chelsea",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "363",
+        "displayName": "Chelsea"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "364",
+        "displayName": "Liverpool"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879216",
+   "date": "2026-12-05T15:00Z",
+   "name": "Hull City at AFC Bournemouth",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "349",
+        "displayName": "AFC Bournemouth"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "306",
+        "displayName": "Hull City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879215",
+   "date": "2026-12-05T15:00Z",
+   "name": "Crystal Palace at Aston Villa",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "362",
+        "displayName": "Aston Villa"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "384",
+        "displayName": "Crystal Palace"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879211",
+   "date": "2026-12-05T15:00Z",
+   "name": "Ipswich Town at Leeds United",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "357",
+        "displayName": "Leeds United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "373",
+        "displayName": "Ipswich Town"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879210",
+   "date": "2026-12-05T16:35Z",
+   "name": "Coventry City at Manchester United",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "360",
+        "displayName": "Manchester United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "388",
+        "displayName": "Coventry City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878747",
+   "date": "2026-12-05T17:30Z",
+   "name": "Brighton & Hove Albion at Nottingham Forest",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "393",
+        "displayName": "Nottingham Forest"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "331",
+        "displayName": "Brighton & Hove Albion"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879214",
+   "date": "2026-12-05T20:00Z",
+   "name": "Manchester City at Brentford",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "337",
+        "displayName": "Brentford"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "382",
+        "displayName": "Manchester City"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

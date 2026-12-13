@@ -1,0 +1,154 @@
+{
+ "events": [
+  {
+   "id": "401878746",
+   "date": "2026-12-13T14:00Z",
+   "name": "AFC Bournemouth at Arsenal",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "359",
+        "displayName": "Arsenal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "349",
+        "displayName": "AFC Bournemouth"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878745",
+   "date": "2026-12-13T14:00Z",
+   "name": "Everton at Brighton & Hove Albion",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "331",
+        "displayName": "Brighton & Hove Albion"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "368",
+        "displayName": "Everton"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878741",
+   "date": "2026-12-13T14:00Z",
+   "name": "Nottingham Forest at Sunderland",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "366",
+        "displayName": "Sunderland"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "393",
+        "displayName": "Nottingham Forest"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879208",
+   "date": "2026-12-13T16:30Z",
+   "name": "Aston Villa at Coventry City",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "388",
+        "displayName": "Coventry City"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "362",
+        "displayName": "Aston Villa"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401879207",
+   "date": "2026-12-13T19:00Z",
+   "name": "Manchester United at Crystal Palace",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "384",
+        "displayName": "Crystal Palace"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "360",
+        "displayName": "Manchester United"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

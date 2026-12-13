@@ -1,0 +1,544 @@
+{
+ "events": [
+  {
+   "id": "401915511",
+   "date": "2026-12-10T17:45Z",
+   "name": "TSG Hoffenheim at Anderlecht",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "441",
+        "displayName": "Anderlecht"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "7911",
+        "displayName": "TSG Hoffenheim"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915500",
+   "date": "2026-12-10T17:45Z",
+   "name": "NEC Nijmegen at Ararat-Armenia",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "20024",
+        "displayName": "Ararat-Armenia"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "147",
+        "displayName": "NEC Nijmegen"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915494",
+   "date": "2026-12-10T17:45Z",
+   "name": "SK Sturm Graz at AZ Alkmaar",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "140",
+        "displayName": "AZ Alkmaar"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "3746",
+        "displayName": "SK Sturm Graz"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915499",
+   "date": "2026-12-10T17:45Z",
+   "name": "Juventus at Hapoel Be'er",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "13083",
+        "displayName": "Hapoel Be'er"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "111",
+        "displayName": "Juventus"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915496",
+   "date": "2026-12-10T17:45Z",
+   "name": "Crystal Palace at Jagiellonia Bialystok",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "11505",
+        "displayName": "Jagiellonia Bialystok"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "384",
+        "displayName": "Crystal Palace"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915495",
+   "date": "2026-12-10T17:45Z",
+   "name": "Celta Vigo at Marseille",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "176",
+        "displayName": "Marseille"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "85",
+        "displayName": "Celta Vigo"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915487",
+   "date": "2026-12-10T17:45Z",
+   "name": "Olympiacos at NK Celje",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "3362",
+        "displayName": "NK Celje"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "435",
+        "displayName": "Olympiacos"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915498",
+   "date": "2026-12-10T17:45Z",
+   "name": "Celtic at Omonia Nicosia",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "617",
+        "displayName": "Omonia Nicosia"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "256",
+        "displayName": "Celtic"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915497",
+   "date": "2026-12-10T17:45Z",
+   "name": "Dinamo Zagreb at Stade Rennais",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "169",
+        "displayName": "Stade Rennais"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "597",
+        "displayName": "Dinamo Zagreb"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915493",
+   "date": "2026-12-10T20:00Z",
+   "name": "Sunderland at AC Milan",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "103",
+        "displayName": "AC Milan"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "366",
+        "displayName": "Sunderland"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915488",
+   "date": "2026-12-10T20:00Z",
+   "name": "Viktoria Plzen at AFC Bournemouth",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "349",
+        "displayName": "AFC Bournemouth"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "11706",
+        "displayName": "Viktoria Plzen"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915492",
+   "date": "2026-12-10T20:00Z",
+   "name": "Besiktas at Bayer Leverkusen",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "131",
+        "displayName": "Bayer Leverkusen"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "1895",
+        "displayName": "Besiktas"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915491",
+   "date": "2026-12-10T20:00Z",
+   "name": "OFI Crete at Benfica",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "1929",
+        "displayName": "Benfica"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "1010",
+        "displayName": "OFI Crete"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915486",
+   "date": "2026-12-10T20:00Z",
+   "name": "Ferencvaros at Lech Poznan",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2990",
+        "displayName": "Lech Poznan"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "622",
+        "displayName": "Ferencvaros"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915510",
+   "date": "2026-12-10T20:00Z",
+   "name": "Lillestrom at Levski Sofia",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "490",
+        "displayName": "Levski Sofia"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "987",
+        "displayName": "Lillestrom"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915485",
+   "date": "2026-12-10T20:00Z",
+   "name": "Union St.-Gilloise at Lyon",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "167",
+        "displayName": "Lyon"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "5807",
+        "displayName": "Union St.-Gilloise"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915489",
+   "date": "2026-12-10T20:00Z",
+   "name": "Sparta Prague at RB Salzburg",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "2790",
+        "displayName": "RB Salzburg"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "433",
+        "displayName": "Sparta Prague"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915490",
+   "date": "2026-12-10T20:00Z",
+   "name": "Torreense at Real Sociedad",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "89",
+        "displayName": "Real Sociedad"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21615",
+        "displayName": "Torreense"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

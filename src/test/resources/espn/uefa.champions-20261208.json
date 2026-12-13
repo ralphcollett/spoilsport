@@ -1,0 +1,274 @@
+{
+ "events": [
+  {
+   "id": "401915290",
+   "date": "2026-12-08T17:45Z",
+   "name": "Feyenoord Rotterdam at Viking FK",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "510",
+        "displayName": "Viking FK"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "142",
+        "displayName": "Feyenoord Rotterdam"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915372",
+   "date": "2026-12-08T17:45Z",
+   "name": "Sabah FK at Villarreal",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "102",
+        "displayName": "Villarreal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21922",
+        "displayName": "Sabah FK"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915289",
+   "date": "2026-12-08T20:00Z",
+   "name": "Galatasaray at AEK Athens",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "887",
+        "displayName": "AEK Athens"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "432",
+        "displayName": "Galatasaray"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915288",
+   "date": "2026-12-08T20:00Z",
+   "name": "Sporting CP at AS Roma",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "104",
+        "displayName": "AS Roma"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2250",
+        "displayName": "Sporting CP"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915286",
+   "date": "2026-12-08T20:00Z",
+   "name": "Paris Saint-Germain at Aston Villa",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "362",
+        "displayName": "Aston Villa"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "160",
+        "displayName": "Paris Saint-Germain"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915285",
+   "date": "2026-12-08T20:00Z",
+   "name": "Manchester City at Barcelona",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "83",
+        "displayName": "Barcelona"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "382",
+        "displayName": "Manchester City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915284",
+   "date": "2026-12-08T20:00Z",
+   "name": "Slavia Prague at Bayern Munich",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "132",
+        "displayName": "Bayern Munich"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "494",
+        "displayName": "Slavia Prague"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915371",
+   "date": "2026-12-08T20:00Z",
+   "name": "RB Leipzig at Manchester United",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "360",
+        "displayName": "Manchester United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "11420",
+        "displayName": "RB Leipzig"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915287",
+   "date": "2026-12-08T20:00Z",
+   "name": "Club Brugge at Napoli",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "114",
+        "displayName": "Napoli"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "570",
+        "displayName": "Club Brugge"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

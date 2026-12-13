@@ -1,0 +1,124 @@
+{
+ "events": [
+  {
+   "id": "401902847",
+   "date": "2026-12-13T12:00Z",
+   "name": "Manchester City at Crystal Palace",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21037",
+        "displayName": "Crystal Palace"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "19257",
+        "displayName": "Manchester City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401902850",
+   "date": "2026-12-13T12:00Z",
+   "name": "Brighton & Hove Albion at Manchester United",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "20061",
+        "displayName": "Manchester United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "19976",
+        "displayName": "Brighton & Hove Albion"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401902849",
+   "date": "2026-12-13T14:00Z",
+   "name": "Liverpool at Birmingham City",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "19968",
+        "displayName": "Birmingham City"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "19971",
+        "displayName": "Liverpool"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401902845",
+   "date": "2026-12-13T14:00Z",
+   "name": "Aston Villa at West Ham United",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "19975",
+        "displayName": "West Ham United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "20707",
+        "displayName": "Aston Villa"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

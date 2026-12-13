@@ -1,0 +1,274 @@
+{
+ "events": [
+  {
+   "id": "401915283",
+   "date": "2026-12-09T17:45Z",
+   "name": "Como at Real Betis",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "244",
+        "displayName": "Real Betis"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2572",
+        "displayName": "Como"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915282",
+   "date": "2026-12-09T17:45Z",
+   "name": "Shakhtar Donetsk at Slovan Bratislava",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "521",
+        "displayName": "Slovan Bratislava"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "493",
+        "displayName": "Shakhtar Donetsk"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915367",
+   "date": "2026-12-09T20:00Z",
+   "name": "Real Madrid at Arsenal",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "359",
+        "displayName": "Arsenal"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "86",
+        "displayName": "Real Madrid"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915368",
+   "date": "2026-12-09T20:00Z",
+   "name": "Internazionale at Borussia Dortmund",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "124",
+        "displayName": "Borussia Dortmund"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "110",
+        "displayName": "Internazionale"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915281",
+   "date": "2026-12-09T20:00Z",
+   "name": "Fenerbahce at LASK Linz",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "4411",
+        "displayName": "LASK Linz"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "436",
+        "displayName": "Fenerbahce"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915370",
+   "date": "2026-12-09T20:00Z",
+   "name": "Bodo/Glimt at Lens",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "175",
+        "displayName": "Lens"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "2980",
+        "displayName": "Bodo/Glimt"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915369",
+   "date": "2026-12-09T20:00Z",
+   "name": "FC Porto at Liverpool",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "364",
+        "displayName": "Liverpool"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "437",
+        "displayName": "FC Porto"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915366",
+   "date": "2026-12-09T20:00Z",
+   "name": "Atlético Madrid at PSV Eindhoven",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "148",
+        "displayName": "PSV Eindhoven"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "1068",
+        "displayName": "Atlético Madrid"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401915365",
+   "date": "2026-12-09T20:00Z",
+   "name": "Lille at VfB Stuttgart",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "134",
+        "displayName": "VfB Stuttgart"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "166",
+        "displayName": "Lille"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

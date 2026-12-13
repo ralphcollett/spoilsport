@@ -16,7 +16,7 @@ fun main(args: Array<String>) {
     val stateUrl = System.getenv("SPOILSPORT_STATE_URL")?.takeIf { it.isNotBlank() }
 
     Build(
-        fixtures = DemoFixtureGateway(clock),
+        fixtures = EspnFixtures(http, Config.sections(), clock),
         clock = clock,
         videos = videos,
         sources = Config.sources(),

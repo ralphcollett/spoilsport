@@ -13,7 +13,10 @@ import kotlinx.serialization.json.Json
  * anything that could spoil a result (no titles, no scores).
  */
 @Serializable
-data class BuildState(val pairings: List<PairedVideo> = emptyList()) {
+data class BuildState(
+    val pairings: List<PairedVideo> = emptyList(),
+    val fixtureDays: List<FixtureDay> = emptyList(),
+) {
     fun toJson(): String = json.encodeToString(serializer(), this)
 
     companion object {
@@ -33,4 +36,10 @@ object InstantSerializer : KSerializer<java.time.Instant> {
     override val descriptor = PrimitiveSerialDescriptor("Instant", PrimitiveKind.STRING)
     override fun serialize(encoder: Encoder, value: java.time.Instant) = encoder.encodeString(value.toString())
     override fun deserialize(decoder: Decoder): java.time.Instant = java.time.Instant.parse(decoder.decodeString())
+}
+
+object LocalDateSerializer : KSerializer<java.time.LocalDate> {
+    override val descriptor = PrimitiveSerialDescriptor("LocalDate", PrimitiveKind.STRING)
+    override fun serialize(encoder: Encoder, value: java.time.LocalDate) = encoder.encodeString(value.toString())
+    override fun deserialize(decoder: Decoder): java.time.LocalDate = java.time.LocalDate.parse(decoder.decodeString())
 }

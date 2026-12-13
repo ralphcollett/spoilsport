@@ -1,0 +1,514 @@
+{
+ "events": [
+  {
+   "id": "401934695",
+   "date": "2026-12-13T12:00Z",
+   "name": "Bristol City at Norwich City",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21264",
+        "displayName": "Norwich City"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "19974",
+        "displayName": "Bristol City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934668",
+   "date": "2026-12-13T13:00Z",
+   "name": "Halifax FC at Chester-le-Street Town",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21086",
+        "displayName": "Chester-le-Street Town"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "22113",
+        "displayName": "Halifax FC"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934669",
+   "date": "2026-12-13T13:00Z",
+   "name": "Leeds United at Derby County",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21044",
+        "displayName": "Derby County"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21214",
+        "displayName": "Leeds United"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934670",
+   "date": "2026-12-13T13:00Z",
+   "name": "Stoke City at Durham",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21045",
+        "displayName": "Durham"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21072",
+        "displayName": "Stoke City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934698",
+   "date": "2026-12-13T13:00Z",
+   "name": "Milton Keynes Dons at Portsmouth",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21064",
+        "displayName": "Portsmouth"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21062",
+        "displayName": "Milton Keynes Dons"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934672",
+   "date": "2026-12-13T13:00Z",
+   "name": "Burnley at Sheffield United",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21038",
+        "displayName": "Sheffield United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21048",
+        "displayName": "Burnley"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934697",
+   "date": "2026-12-13T13:30Z",
+   "name": "Southampton at Ipswich Town",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21068",
+        "displayName": "Ipswich Town"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21039",
+        "displayName": "Southampton"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934700",
+   "date": "2026-12-13T14:00Z",
+   "name": "Lewes at AFC Wimbledon",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21218",
+        "displayName": "AFC Wimbledon"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21050",
+        "displayName": "Lewes"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934682",
+   "date": "2026-12-13T14:00Z",
+   "name": "Leicester City at Brentford",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "22120",
+        "displayName": "Brentford"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21036",
+        "displayName": "Leicester City"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934674",
+   "date": "2026-12-13T14:00Z",
+   "name": "Moneyfields at Dulwich Hamlet",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21738",
+        "displayName": "Dulwich Hamlet"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21747",
+        "displayName": "Moneyfields"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934699",
+   "date": "2026-12-13T14:00Z",
+   "name": "Watford at Fulham",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21252",
+        "displayName": "Fulham"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21054",
+        "displayName": "Watford"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934666",
+   "date": "2026-12-13T14:00Z",
+   "name": "Newcastle United at Mancunian Unity",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "22116",
+        "displayName": "Mancunian Unity"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21076",
+        "displayName": "Newcastle United"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934680",
+   "date": "2026-12-13T14:00Z",
+   "name": "Crewe Alexandra at Middlesbrough",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21049",
+        "displayName": "Middlesbrough"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21212",
+        "displayName": "Crewe Alexandra"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934696",
+   "date": "2026-12-13T14:00Z",
+   "name": "Keynsham Town at Oxford United",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21043",
+        "displayName": "Oxford United"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21078",
+        "displayName": "Keynsham Town"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934667",
+   "date": "2026-12-13T14:00Z",
+   "name": "Loughborough at Stockport County",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21728",
+        "displayName": "Stockport County"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21249",
+        "displayName": "Loughborough"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934673",
+   "date": "2026-12-13T14:00Z",
+   "name": "Cambridge United WFC at Wolverhampton",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21042",
+        "displayName": "Wolverhampton"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "21238",
+        "displayName": "Cambridge United WFC"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401934681",
+   "date": "2026-12-13T15:00Z",
+   "name": "Rugby Borough at Leafield Athletic",
+   "status": {
+    "type": {
+     "name": "STATUS_SCHEDULED"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "21270",
+        "displayName": "Leafield Athletic"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "22104",
+        "displayName": "Rugby Borough"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

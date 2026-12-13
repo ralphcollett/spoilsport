@@ -1,6 +1,6 @@
 # Static site rebuilt on a schedule
 
-The site has no accounts, no admin page and keeps favourites and watched status in the browser, so it holds no per-user state on a server. A scheduled Kotlin job fetches Fixtures from API-Football, polls Sources on YouTube, matches Highlights, and regenerates a static site served from free static hosting. We accept that Highlights may appear 10–20 minutes after upload in exchange for no server to run or pay for.
+The site has no accounts, no admin page and keeps favourites and watched status in the browser, so it holds no per-user state on a server. A scheduled Kotlin job fetches Fixtures (from ESPN, see 0004), polls Sources on YouTube, matches Highlights, and regenerates a static site served from free static hosting. We accept that Highlights may appear 10–20 minutes after upload in exchange for no server to run or pay for.
 
 ## Considered Options
 

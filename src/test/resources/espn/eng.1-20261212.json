@@ -1,0 +1,124 @@
+{
+ "events": [
+  {
+   "id": "401879206",
+   "date": "2026-12-12T15:00Z",
+   "name": "Brentford at Fulham",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "370",
+        "displayName": "Fulham"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "337",
+        "displayName": "Brentford"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878744",
+   "date": "2026-12-12T15:00Z",
+   "name": "Newcastle United at Ipswich Town",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "373",
+        "displayName": "Ipswich Town"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "361",
+        "displayName": "Newcastle United"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878743",
+   "date": "2026-12-12T15:00Z",
+   "name": "Leeds United at Liverpool",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "364",
+        "displayName": "Liverpool"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "357",
+        "displayName": "Leeds United"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401878742",
+   "date": "2026-12-12T17:30Z",
+   "name": "Chelsea at Manchester City",
+   "status": {
+    "type": {
+     "name": "STATUS_FULL_TIME"
+    }
+   },
+   "competitions": [
+    {
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "382",
+        "displayName": "Manchester City"
+       }
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "363",
+        "displayName": "Chelsea"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
