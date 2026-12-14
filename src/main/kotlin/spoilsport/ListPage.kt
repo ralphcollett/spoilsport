@@ -29,6 +29,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |<meta charset="utf-8">
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
+            |${Favicon.link}
             |${SectionToggle.rememberedSectionScript}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; line-height: 1.4; }

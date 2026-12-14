@@ -32,6 +32,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<meta charset="utf-8">
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
+            |${Favicon.link}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; line-height: 1.4; }
             |.warning { background: #fff6d6; border-left: 4px solid #e0b000; padding: 0.5rem 0.75rem; }

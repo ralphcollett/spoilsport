@@ -43,6 +43,19 @@ class BuildTest {
     }
 
     @Test
+    fun `every page has the warning-sign favicon`() {
+        val fixture = fixture("pl-1", "Arsenal", "Everton", at = "2026-12-10T20:00:00Z")
+        val list = build(fixture)
+        val watch = Jsoup.parse(WatchPage(UK).render(fixture, PairedVideo("pl-1", "abc123", "sky-sports-premier-league", Instant.parse("2026-12-10T23:00:00Z"))))
+
+        for (page in listOf(list, watch)) {
+            val icon = page.selectFirst("head link[rel=icon]")!!
+            assertEquals("image/svg+xml", icon.attr("type"))
+            assertTrue(icon.attr("href").startsWith("data:image/svg+xml,"), "inlined, so watch pages in fixtures/ get it too")
+        }
+    }
+
+    @Test
     fun `groups by day newest first, labelling today and yesterday`() {
         val page = build(
             fixture("a", "Arsenal", "Everton", at = "2026-12-08T19:45:00Z"),
