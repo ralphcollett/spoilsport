@@ -20,7 +20,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Browser tests of the Section toggle: men's by default, remembered on the device, on every page. */
+/** Browser tests of the Section toggle: men's by default, remembered on the device, on the list page only. */
 class SectionToggleBrowserTest {
     @TempDir lateinit var site: Path
     private lateinit var context: BrowserContext
@@ -74,14 +74,9 @@ class SectionToggleBrowserTest {
     }
 
     @Test
-    fun `a watch page shows its own Section, and the toggle leads back to the chosen list`() {
+    fun `a watch page has no toggle`() {
         page.navigate("$ORIGIN/fixtures/ars-eve-w.html")
-        assertEquals("true", page.getAttribute("nav.section-toggle button[data-section=women]", "aria-pressed"))
-
-        page.click("nav.section-toggle button[data-section=men]")
-        page.waitForURL("$ORIGIN/index.html")
-        assertTrue(page.isVisible("[data-fixture-id=bre-mci]"))
-        assertEquals("men", page.evaluate("localStorage.getItem('spoilsport.section')"))
+        assertEquals(0, page.locator("nav.section-toggle").count())
     }
 
     companion object {
