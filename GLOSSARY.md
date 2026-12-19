@@ -66,6 +66,14 @@ _Avoid_: Ready, live, published
 The state of **Highlights** that were offered but are no longer watchable (removed, made private or blocked). The **Fixture** then has no Highlights unless another **Source** supplies them.
 _Avoid_: Deleted, expired
 
+**Shield**:
+The yellow strip over the top of the player, where YouTube shows the video's title. It says why it is there, covers the start of the **Highlights** and comes back whenever they are paused, then fades. The viewer can close it for good.
+_Avoid_: Overlay, banner, spoiler hider
+
+**Curtain**:
+The yellow cover over the whole player before the **Highlights** have started, holding the play button. It hides YouTube's cover image, which often shows the score, and lifts once the Highlights are playing.
+_Avoid_: Cover, poster, placeholder
+
 ## Viewers
 
 **Favourite Team**:
