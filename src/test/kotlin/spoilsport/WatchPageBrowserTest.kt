@@ -181,6 +181,76 @@ class WatchPageBrowserTest {
     }
 
     @Test
+    fun `once playing, the mouse never reaches YouTube's player`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        assertFalse(onYouTube(0.5, 0.5), "middle of the picture")
+        assertFalse(onYouTube(0.5, 0.05), "under the Shield")
+
+        page.evaluate("__yt.time = 8")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+        assertFalse(onYouTube(0.5, 0.05), "where the title shows, once the Shield has faded")
+        assertFalse(onYouTube(0.05, 0.95), "bottom corner")
+        assertEquals("-1", page.getAttribute("#yt-stub", "tabindex"), "YouTube's player can't take keyboard focus")
+    }
+
+    @Test
+    fun `clicking the picture plays and pauses`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        val playsBefore = page.evaluate("__yt.playCalls") as Int
+
+        clickPicture()
+        page.waitForFunction("__yt.pauseCalls === 1 && __yt.current === YT.PlayerState.PAUSED")
+        page.waitForFunction("!document.getElementById('shield').classList.contains('faded')")
+        clickPicture()
+        page.waitForFunction("__yt.playCalls === ${playsBefore + 1}")
+    }
+
+    @Test
+    fun `Space and K play and pause`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        val playsBefore = page.evaluate("__yt.playCalls") as Int
+
+        page.keyboard().press("Space")
+        page.waitForFunction("__yt.pauseCalls === 1 && __yt.current === YT.PlayerState.PAUSED")
+        page.keyboard().press("k")
+        page.waitForFunction("__yt.playCalls === ${playsBefore + 1} && __yt.current === YT.PlayerState.PLAYING")
+        page.keyboard().press("K")
+        page.waitForFunction("__yt.pauseCalls === 2")
+        assertEquals(0.0, (page.evaluate("window.scrollY") as Number).toDouble(), "Space doesn't scroll the page")
+    }
+
+    @Test
+    fun `full screen enlarges the whole player, Shield included`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        assertTrue(page.isVisible("#fullscreen"))
+
+        page.click("#fullscreen")
+        page.waitForFunction("document.fullscreenElement && document.fullscreenElement.id === 'player'")
+        assertEquals("Exit full screen", page.textContent("#fullscreen"))
+        assertTrue(page.isVisible("#shield"), "the Shield is still over the title")
+        assertFalse(onYouTube(0.5, 0.5), "the layer still takes the mouse")
+
+        page.click("#fullscreen")
+        page.waitForFunction("document.fullscreenElement === null")
+        assertEquals("Full screen", page.textContent("#fullscreen"))
+    }
+
+    /** Whether the point, as a fraction of the player's size, would reach YouTube's player. */
+    private fun onYouTube(x: Double, y: Double): Boolean {
+        val box = page.locator("#player").boundingBox()!!
+        return page.evaluate("document.elementFromPoint(${box.x + box.width * x}, ${box.y + box.height * y}).id === 'yt-stub'") as Boolean
+    }
+
+    private fun clickPicture() {
+        val box = page.locator("#player").boundingBox()!!
+        page.mouse().click(box.x + box.width / 2, box.y + box.height * 0.6)
+    }
+
+    @Test
     fun `offers a play button if the browser blocks autoplay`() {
         page.addInitScript("window.__ytAutoplayBlocked = true")
         page.reload()
