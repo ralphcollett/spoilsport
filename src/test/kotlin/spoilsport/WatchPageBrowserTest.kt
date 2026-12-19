@@ -239,6 +239,51 @@ class WatchPageBrowserTest {
         assertEquals("Full screen", page.textContent("#fullscreen"))
     }
 
+    @Test
+    fun `the Shield comes back when the pointer leaves the player, then fades again`() {
+        play()
+        page.evaluate("__yt.time = 8")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+        val box = page.locator("#player").boundingBox()!!
+        page.mouse().move(box.x + box.width / 2, box.y + box.height / 2)
+
+        page.mouse().move(box.x + box.width / 2, box.y + box.height + 40)
+        assertFalse(faded(), "back as the pointer leaves")
+        page.evaluate("__yt.time = 11")
+        page.waitForTimeout(400.0)
+        assertFalse(faded(), "while YouTube may still show the title")
+        page.evaluate("__yt.time = 12")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+    }
+
+    @Test
+    fun `the Shield stays while another window or tab has focus, and fades once the viewer is back`() {
+        play()
+        page.evaluate("__yt.time = 8")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        assertFalse(faded(), "back when focus moves elsewhere")
+        page.evaluate("__yt.time = 30")
+        page.waitForTimeout(400.0)
+        assertFalse(faded(), "stays however long the viewer is away")
+
+        page.evaluate("window.dispatchEvent(new Event('focus'))")
+        page.evaluate("__yt.time = 33")
+        page.waitForTimeout(400.0)
+        assertFalse(faded(), "covers the first seconds after coming back")
+        page.evaluate("__yt.time = 34")
+        page.waitForFunction("document.getElementById('shield').classList.contains('faded')")
+    }
+
+    @Test
+    fun `a Shield closed for good stays closed when focus moves away`() {
+        play()
+        page.click("#shield-close")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        assertTrue(faded())
+    }
+
     /** Whether the point, as a fraction of the player's size, would reach YouTube's player. */
     private fun onYouTube(x: Double, y: Double): Boolean {
         val box = page.locator("#player").boundingBox()!!

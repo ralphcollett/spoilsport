@@ -17,7 +17,8 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * replaced by our own "Finished" panel, so the end screen never shows. Until the Highlights are actually playing, the
  * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score); if the browser blocks
  * autoplay, a play button appears on it. Once playing, a see-through layer over the player takes every click, tap and
- * hover, so YouTube never shows its title on hover; clicking, Space and K play and pause, and our own button puts the
+ * hover, so YouTube never shows its title on hover. The Shield also comes back when the pointer leaves the player or
+ * another window or tab takes focus, staying until the viewer is back; clicking, Space and K play and pause, and our own button puts the
  * whole player (Shield included) in full screen.
  */
 class WatchPage(private val zone: ZoneId = UK) {
@@ -127,6 +128,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var playing = false;
             |  var playingSince = 0;
             |  var shieldFor = $SHIELD_SECONDS;
+            |  var away = false;
             |  var shieldClosed = false;
             |
             |  document.getElementById('shield-close').addEventListener('click', function () {
@@ -138,6 +140,22 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    button.hidden = true;
             |    if (player) player.playVideo();
             |  });
+            |
+            |  // YouTube can show its title again when the viewer's attention leaves the player: the pointer moving off it,
+            |  // another window or tab taking focus. The Shield comes back, stays while they're away, and fades again
+            |  // $SHIELD_AFTER_PAUSE_SECONDS seconds of playback after they return.
+            |  function shieldAgain() {
+            |    if (shieldClosed || !started) return;
+            |    shield.classList.remove('faded');
+            |    shieldFor = $SHIELD_AFTER_PAUSE_SECONDS;
+            |    if (player) playingSince = player.getCurrentTime();
+            |  }
+            |  function leave() { away = true; shieldAgain(); }
+            |  function comeBack() { away = false; shieldAgain(); }
+            |  container.addEventListener('mouseleave', shieldAgain);
+            |  window.addEventListener('blur', leave);
+            |  window.addEventListener('focus', comeBack);
+            |  document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); else comeBack(); });
             |
             |  // The layer over the player takes every click, tap and hover, so YouTube never shows its title on hover.
             |  function playPause() {
@@ -211,7 +229,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  function tick() {
             |    if (!player) return;
             |    var now = player.getCurrentTime();
-            |    if (playing && now - playingSince >= shieldFor) shield.classList.add('faded');
+            |    if (playing && !away && now - playingSince >= shieldFor) shield.classList.add('faded');
             |    var duration = player.getDuration();
             |    if (duration > STOP_BEFORE_END && now >= duration - STOP_BEFORE_END) finish();
             |  }
