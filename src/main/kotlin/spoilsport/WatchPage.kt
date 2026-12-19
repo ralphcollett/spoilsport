@@ -16,7 +16,9 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * the viewer closes it. Playback stops [STOP_BEFORE_END_SECONDS] before the end, when the player is removed and
  * replaced by our own "Finished" panel, so the end screen never shows. Until the Highlights are actually playing, the
  * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score); if the browser blocks
- * autoplay, a play button appears on it.
+ * autoplay, a play button appears on it. Once playing, a see-through layer over the player takes every click, tap and
+ * hover, so YouTube never shows its title on hover; clicking, Space and K play and pause, and our own button puts the
+ * whole player (Shield included) in full screen.
  */
 class WatchPage(private val zone: ZoneId = UK) {
     private val kickOffFormat = DateTimeFormatter.ofPattern("EEEE d MMMM, HH:mm", Locale.UK)
@@ -39,6 +41,12 @@ class WatchPage(private val zone: ZoneId = UK) {
             |.player { position: relative; width: 100%; min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #111;
             |  display: flex; align-items: center; justify-content: center; }
             |.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+            |.layer { position: absolute; z-index: 1; inset: 0; cursor: pointer; }
+            |.fullscreen { position: absolute; z-index: 2; right: 0.5rem; bottom: 0.5rem; padding: 0.3rem 0.6rem; font-size: 0.85rem;
+            |  background: #1d1d1dcc; color: #fff6d6; border: 1px solid #e0b000; border-radius: 4px; cursor: pointer; }
+            |.fullscreen[hidden] { display: none; }
+            |.player:fullscreen { aspect-ratio: auto; width: 100%; height: 100%; }
+            |.player:-webkit-full-screen { aspect-ratio: auto; width: 100%; height: 100%; }
             |.curtain { position: absolute; z-index: 3; inset: 0; box-sizing: border-box; display: flex; flex-direction: column;
             |  align-items: center; justify-content: center; gap: 1rem; padding: 1rem; text-align: center;
             |  background: #fff6d6; color: #1d1d1d; border: 4px solid #e0b000; }
@@ -65,6 +73,8 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<p><span class="competition">${fixture.competition.escaped()}</span> &middot; <span class="kick-off">${fixture.kickOff.atZone(zone).format(kickOffFormat)}</span></p>
             |<div class="player" id="player" data-video="$encodedVideo">
             |<div id="yt-player"></div>
+            |<div class="layer" id="layer" aria-hidden="true"></div>
+            |<button class="fullscreen" id="fullscreen" type="button" hidden>Full screen</button>
             |<div class="shield" id="shield" role="note">
             |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
             |<button id="shield-close" type="button">Show title</button>
@@ -110,6 +120,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var shield = document.getElementById('shield');
             |  var button = document.getElementById('play');
             |  var curtain = document.getElementById('curtain');
+            |  var fullscreenButton = document.getElementById('fullscreen');
             |  var player = null;
             |  var timer = null;
             |  var started = false;
@@ -128,6 +139,37 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (player) player.playVideo();
             |  });
             |
+            |  // The layer over the player takes every click, tap and hover, so YouTube never shows its title on hover.
+            |  function playPause() {
+            |    if (!player || !started) return;
+            |    if (playing) player.pauseVideo(); else player.playVideo();
+            |  }
+            |  document.getElementById('layer').addEventListener('click', playPause);
+            |  document.addEventListener('keydown', function (event) {
+            |    if (event.ctrlKey || event.metaKey || event.altKey) return;
+            |    var target = event.target;
+            |    if (target && (target.tagName === 'BUTTON' || target.tagName === 'A' || target.tagName === 'INPUT' || target.isContentEditable)) return;
+            |    if (event.key === ' ' || event.key === 'k' || event.key === 'K') {
+            |      event.preventDefault();
+            |      playPause();
+            |    }
+            |  });
+            |
+            |  // Full screen enlarges our whole player, so the Shield and the layer keep working.
+            |  var canFullscreen = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+            |  fullscreenButton.hidden = !canFullscreen;
+            |  fullscreenButton.addEventListener('click', function () {
+            |    var current = document.fullscreenElement || document.webkitFullscreenElement;
+            |    if (current) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+            |    else (container.requestFullscreen || container.webkitRequestFullscreen).call(container);
+            |  });
+            |  function onFullscreenChange() {
+            |    var current = document.fullscreenElement || document.webkitFullscreenElement;
+            |    fullscreenButton.textContent = current ? 'Exit full screen' : 'Full screen';
+            |  }
+            |  document.addEventListener('fullscreenchange', onFullscreenChange);
+            |  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+            |
             |  window.onYouTubeIframeAPIReady = function () {
             |    player = new YT.Player('yt-player', {
             |      host: 'https://www.youtube-nocookie.com',
@@ -137,6 +179,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |      playerVars: { controls: 0, rel: 0, playsinline: 1, autoplay: 1 },
             |      events: {
             |        onReady: function (event) {
+            |          // Keyboard focus stays on our page too, so YouTube's own shortcuts can't bring up its title.
+            |          var frame = event.target.getIframe && event.target.getIframe();
+            |          if (frame) frame.setAttribute('tabindex', '-1');
             |          event.target.playVideo();
             |          timer = setInterval(tick, 250);
             |          // Browsers may block autoplay with sound: then the viewer starts it.
@@ -174,6 +219,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  // Stop, then take the player off the page entirely before the end screen can show.
             |  function finish() {
             |    if (!player) return;
+            |    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
             |    clearInterval(timer);
             |    player.stopVideo();
             |    player.destroy();
