@@ -73,13 +73,3 @@ _Avoid_: Overlay, banner, spoiler hider
 **Curtain**:
 The yellow cover over the whole player before the **Highlights** have started, holding the play button. It hides YouTube's cover image, which often shows the score, and lifts once the Highlights are playing.
 _Avoid_: Cover, poster, placeholder
-
-## Viewers
-
-**Favourite Team**:
-The one **Featured Team** a viewer picks on their own device; its **Fixtures** are highlighted in the list.
-_Avoid_: Followed team, my club
-
-**Watched**:
-A viewer's mark on a **Fixture**, kept only on their own device. It is set automatically when the **Highlights** are played to the end, and the viewer can also set or clear it by hand.
-_Avoid_: Seen, viewed
