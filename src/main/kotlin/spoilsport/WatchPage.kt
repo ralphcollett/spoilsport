@@ -37,6 +37,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
             |${Favicon.link}
+            |${SiteNotices.shareMetadata}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; line-height: 1.4; }
             |.player { position: relative; width: 100%; min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #111;
@@ -64,6 +65,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |@media (max-width: 30rem) { .shield { font-size: 0.78rem; line-height: 1.3; padding: 0.4rem 0.6rem; } }
             |.finished { padding: 2rem 1rem; text-align: center; background: #f2f2f2; }
             |${SectionToggle.css}
+            |${SiteNotices.css}
             |</style>
             |</head>
             |<body>
@@ -93,6 +95,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |</div>
             |</template>
             |</main>
+            |${SiteNotices.footer}
             |${SectionToggle.script}
             |<script>
             |$SCRIPT

@@ -30,6 +30,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
             |${Favicon.link}
+            |${SiteNotices.shareMetadata}
             |${SectionToggle.rememberedSectionScript}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 40rem; padding: 1rem; line-height: 1.4; }
@@ -45,6 +46,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |html[data-section="men"] #section-men, html[data-section="women"] #section-women { display: block; }
             |.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
             |${SectionToggle.css}
+            |${SiteNotices.css}
             |</style>
             |</head>
             |<body>
@@ -54,6 +56,7 @@ class ListPage(private val today: LocalDate, private val zone: ZoneId = UK) {
             |<main>
             |$body
             |</main>
+            |${SiteNotices.footer}
             |${SectionToggle.script}
             |</body>
             |</html>

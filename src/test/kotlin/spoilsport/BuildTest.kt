@@ -56,6 +56,37 @@ class BuildTest {
     }
 
     @Test
+    fun `every page carries the same generic share preview, never a Fixture or video`() {
+        val fixture = fixture("pl-1", "Arsenal", "Everton", at = "2026-12-10T20:00:00Z")
+        val list = build(fixture)
+        val watch = Jsoup.parse(WatchPage(UK).render(fixture, PairedVideo("pl-1", "abc123", "sky-sports-premier-league", Instant.parse("2026-12-10T23:00:00Z"))))
+
+        fun share(page: Document) = page.select("head meta[property^=og:], head meta[name^=twitter:], head meta[name=description]")
+            .map { (it.attr("property").ifEmpty { it.attr("name") }) to it.attr("content") }
+        assertEquals(share(list), share(watch), "identical on list and watch pages")
+        val preview = share(list).toMap()
+        assertEquals("Spoilsport", preview["og:title"])
+        assertTrue(preview.containsKey("og:description") && preview.containsKey("twitter:card"))
+        for (content in preview.values) {
+            assertFalse("Arsenal" in content || "Everton" in content || "abc123" in content, content)
+        }
+        assertEquals("Spoilsport", watch.title(), "the browser tab and bookmarks don't name the Fixture either")
+        assertTrue(watch.select("meta[property=og:image], meta[property=og:video], meta[property=og:url]").isEmpty(), "nothing about the video")
+    }
+
+    @Test
+    fun `every page says it's built for UK viewers and can't guarantee no spoilers`() {
+        val fixture = fixture("pl-1", "Arsenal", "Everton", at = "2026-12-10T20:00:00Z")
+        val list = build(fixture)
+        val watch = Jsoup.parse(WatchPage(UK).render(fixture, PairedVideo("pl-1", "abc123", "sky-sports-premier-league", Instant.parse("2026-12-10T23:00:00Z"))))
+
+        for (page in listOf(list, watch)) {
+            assertTrue("UK viewers" in page.selectFirst("footer #notice-uk")!!.text())
+            assertTrue("can't guarantee" in page.selectFirst("footer #notice-spoilers")!!.text())
+        }
+    }
+
+    @Test
     fun `groups by day newest first, labelling today and yesterday`() {
         val page = build(
             fixture("a", "Arsenal", "Everton", at = "2026-12-08T19:45:00Z"),
