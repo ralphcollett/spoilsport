@@ -137,6 +137,50 @@ class WatchPageBrowserTest {
     }
 
     @Test
+    fun `the Curtain covers the whole player until the Highlights are playing`() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.navigate("$ORIGIN/fixtures/bre-mci.html")
+        page.waitForSelector("#play", Page.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000.0))
+
+        val curtain = page.locator("#curtain").boundingBox()!!
+        val player = page.locator("#player").boundingBox()!!
+        assertEquals(player.x, curtain.x, 0.5)
+        assertEquals(player.y, curtain.y, 0.5)
+        assertEquals(player.width, curtain.width, 0.5)
+        assertEquals(player.height, curtain.height, 0.5)
+        assertEquals("rgb(255, 246, 214)", style("#curtain", "backgroundColor"))
+        for ((x, y) in listOf(0.1 to 0.1, 0.5 to 0.5, 0.9 to 0.9)) {
+            val on = page.evaluate("document.elementFromPoint(${player.x + player.width * x}, ${player.y + player.height * y}).closest('#curtain') !== null")
+            assertEquals(true, on, "YouTube's player shows through at ($x, $y)")
+        }
+        assertTrue(page.locator("#curtain #play").isVisible(), "the play button is on the Curtain")
+
+        page.click("#play")
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    fun `the Curtain lifts only once playback has started, and doesn't come back on pause`() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.navigate("$ORIGIN/fixtures/bre-mci.html")
+        page.waitForSelector("#play", Page.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000.0))
+        page.evaluate("YT.PlayerState.BUFFERING = 3; __yt.state(3)")
+        assertTrue(page.isVisible("#curtain"), "still covered while buffering")
+
+        page.evaluate("__yt.resume()")
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        page.evaluate("__yt.pause()")
+        assertTrue(page.isHidden("#curtain"), "the paused frame stays visible")
+        assertTrue(page.isVisible("#shield"), "the Shield comes back instead")
+    }
+
+    @Test
+    fun `with autoplay, the Curtain is gone as soon as the Highlights play`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
     fun `offers a play button if the browser blocks autoplay`() {
         page.addInitScript("window.__ytAutoplayBlocked = true")
         page.reload()

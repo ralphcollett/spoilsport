@@ -14,8 +14,9 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * hidden. The Shield, which also carries the page's spoiler warning, covers the top of the player, where YouTube shows the title, until the title has gone
  * ([SHIELD_SECONDS] into playback, or [SHIELD_AFTER_PAUSE_SECONDS] after resuming) and comes back on pause, unless
  * the viewer closes it. Playback stops [STOP_BEFORE_END_SECONDS] before the end, when the player is removed and
- * replaced by our own "Finished" panel, so the end screen never shows. If the browser blocks autoplay, a play button
- * appears instead.
+ * replaced by our own "Finished" panel, so the end screen never shows. Until the Highlights are actually playing, the
+ * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score); if the browser blocks
+ * autoplay, a play button appears on it.
  */
 class WatchPage(private val zone: ZoneId = UK) {
     private val kickOffFormat = DateTimeFormatter.ofPattern("EEEE d MMMM, HH:mm", Locale.UK)
@@ -38,7 +39,13 @@ class WatchPage(private val zone: ZoneId = UK) {
             |.player { position: relative; width: 100%; min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #111;
             |  display: flex; align-items: center; justify-content: center; }
             |.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-            |#play { position: absolute; z-index: 1; font-size: 1.25rem; padding: 0.75rem 1.5rem; cursor: pointer; }
+            |.curtain { position: absolute; z-index: 3; inset: 0; box-sizing: border-box; display: flex; flex-direction: column;
+            |  align-items: center; justify-content: center; gap: 1rem; padding: 1rem; text-align: center;
+            |  background: #fff6d6; color: #1d1d1d; border: 4px solid #e0b000; }
+            |.curtain[hidden] { display: none; }
+            |.curtain p { margin: 0; max-width: 28rem; }
+            |#play { font-size: 1.25rem; padding: 0.75rem 1.5rem; cursor: pointer; background: #1d1d1d; color: #fff6d6; border: 0; border-radius: 4px; }
+            |#play[hidden] { display: none; }
             |.shield { position: absolute; z-index: 2; top: 0; left: 0; right: 0; min-height: max(4.5rem, 22%); box-sizing: border-box;
             |  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: #fff6d6; color: #1d1d1d;
             |  border-bottom: 4px solid #e0b000; font-size: 0.9rem; transition: opacity 0.8s; }
@@ -62,7 +69,10 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
             |<button id="shield-close" type="button">Show title</button>
             |</div>
+            |<div class="curtain" id="curtain">
+            |<p><strong>Hiding spoilers.</strong> YouTube's cover image often shows the score, so it stays hidden until the highlights are playing.</p>
             |<button id="play" type="button" hidden>Play highlights</button>
+            |</div>
             |</div>
             |<template id="finished-template">
             |<div class="finished" id="finished">
@@ -99,6 +109,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var container = document.getElementById('player');
             |  var shield = document.getElementById('shield');
             |  var button = document.getElementById('play');
+            |  var curtain = document.getElementById('curtain');
             |  var player = null;
             |  var timer = null;
             |  var started = false;
@@ -138,6 +149,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |            started = true;
             |            playing = true;
             |            button.hidden = true;
+            |            curtain.hidden = true;
             |            playingSince = player.getCurrentTime();
             |          } else if (event.data === YT.PlayerState.PAUSED) {
             |            playing = false;
