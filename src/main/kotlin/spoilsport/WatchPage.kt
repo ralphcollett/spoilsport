@@ -15,8 +15,8 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * ([SHIELD_SECONDS] into playback, or [SHIELD_AFTER_PAUSE_SECONDS] after resuming) and comes back on pause, unless
  * the viewer closes it. Playback stops [STOP_BEFORE_END_SECONDS] before the end, when the player is removed and
  * replaced by our own "Finished" panel, so the end screen never shows. Until the Highlights are actually playing, the
- * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score); if the browser blocks
- * autoplay, a play button appears on it. Once playing, a see-through layer over the player takes every click, tap and
+ * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score). It holds a play button
+ * from the start, in case the browser blocks autoplay, and says what's happening while the Highlights load and start. Once playing, a see-through layer over the player takes every click, tap and
  * hover, so YouTube never shows its title on hover. The Shield also comes back when the pointer leaves the player or
  * another window or tab takes focus, staying until the viewer is back; clicking, Space and K play and pause, and our own button puts the
  * whole player (Shield included) in full screen.
@@ -37,6 +37,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<meta name="viewport" content="width=device-width, initial-scale=1">
             |<title>Spoilsport</title>
             |${Favicon.link}
+            |<link rel="preconnect" href="https://www.youtube.com">
+            |<link rel="preconnect" href="https://www.youtube-nocookie.com">
+            |<link rel="preconnect" href="https://i.ytimg.com">
             |${SiteNotices.shareMetadata}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; line-height: 1.4; }
@@ -54,6 +57,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  background: #fff6d6; color: #1d1d1d; border: 4px solid #e0b000; }
             |.curtain[hidden] { display: none; }
             |.curtain p { margin: 0; max-width: 28rem; }
+            |.curtain .status { font-weight: 600; }
             |#play { font-size: 1.25rem; padding: 0.75rem 1.5rem; cursor: pointer; background: #1d1d1d; color: #fff6d6; border: 0; border-radius: 4px; }
             |#play[hidden] { display: none; }
             |.shield { position: absolute; z-index: 2; top: 0; left: 0; right: 0; min-height: max(4.5rem, 22%); box-sizing: border-box;
@@ -82,7 +86,8 @@ class WatchPage(private val zone: ZoneId = UK) {
             |</div>
             |<div class="curtain" id="curtain">
             |<p><strong>Hiding spoilers.</strong> YouTube's cover image often shows the score, so it stays hidden until the highlights are playing.</p>
-            |<button id="play" type="button" hidden>Play highlights</button>
+            |<p class="status" id="curtain-status" role="status">Loading the highlights&hellip;</p>
+            |<button id="play" type="button">Play highlights</button>
             |</div>
             |</div>
             |<template id="finished-template">
@@ -111,7 +116,7 @@ class WatchPage(private val zone: ZoneId = UK) {
         /** Seconds after resuming before the shield fades again: YouTube shows the title on pause and briefly after. */
         const val SHIELD_AFTER_PAUSE_SECONDS = 4
 
-        /** How long to wait for autoplay before offering a play button. */
+        /** How long to wait for autoplay before the Curtain asks the viewer to press play. */
         const val AUTOPLAY_WAIT_MS = 2000
 
         private val SCRIPT = """
@@ -121,6 +126,10 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var shield = document.getElementById('shield');
             |  var button = document.getElementById('play');
             |  var curtain = document.getElementById('curtain');
+            |  var curtainStatus = document.getElementById('curtain-status');
+            |  var ready = false;
+            |  var asked = false;
+            |  function say(text) { curtainStatus.textContent = text; }
             |  var fullscreenButton = document.getElementById('fullscreen');
             |  var player = null;
             |  var timer = null;
@@ -136,9 +145,13 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    shield.classList.add('faded');
             |  });
             |
+            |  // The play button is there from the start: if autoplay works the Curtain lifts by itself, and if the browser
+            |  // blocks it the viewer needn't wait. A click before YouTube's player is ready plays as soon as it is.
             |  button.addEventListener('click', function () {
+            |    asked = true;
             |    button.hidden = true;
-            |    if (player) player.playVideo();
+            |    say('Starting the highlights\u2026');
+            |    if (player && ready) player.playVideo();
             |  });
             |
             |  // YouTube can show its title again when the viewer's attention leaves the player: the pointer moving off it,
@@ -200,13 +213,15 @@ class WatchPage(private val zone: ZoneId = UK) {
             |          // Keyboard focus stays on our page too, so YouTube's own shortcuts can't bring up its title.
             |          var frame = event.target.getIframe && event.target.getIframe();
             |          if (frame) frame.setAttribute('tabindex', '-1');
+            |          ready = true;
             |          event.target.playVideo();
             |          timer = setInterval(tick, 250);
             |          // Browsers may block autoplay with sound: then the viewer starts it.
-            |          setTimeout(function () { if (!started && player) button.hidden = false; }, $AUTOPLAY_WAIT_MS);
+            |          setTimeout(function () { if (!started && !asked) say('Press play to start the highlights.'); }, $AUTOPLAY_WAIT_MS);
             |        },
             |        onStateChange: function (event) {
             |          if (event.data === YT.PlayerState.ENDED) return finish();
+            |          if (event.data === YT.PlayerState.BUFFERING && !started) say('Starting the highlights\u2026');
             |          if (event.data === YT.PlayerState.PLAYING) {
             |            if (started) shieldFor = $SHIELD_AFTER_PAUSE_SECONDS;
             |            started = true;

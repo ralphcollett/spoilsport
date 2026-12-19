@@ -164,7 +164,7 @@ class WatchPageBrowserTest {
         page.addInitScript("window.__ytAutoplayBlocked = true")
         page.navigate("$ORIGIN/fixtures/bre-mci.html")
         page.waitForSelector("#play", Page.WaitForSelectorOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000.0))
-        page.evaluate("YT.PlayerState.BUFFERING = 3; __yt.state(3)")
+        page.evaluate("__yt.state(YT.PlayerState.BUFFERING)")
         assertTrue(page.isVisible("#curtain"), "still covered while buffering")
 
         page.evaluate("__yt.resume()")
@@ -293,6 +293,57 @@ class WatchPageBrowserTest {
     private fun clickPicture() {
         val box = page.locator("#player").boundingBox()!!
         page.mouse().click(box.x + box.width / 2, box.y + box.height * 0.6)
+    }
+
+    @Test
+    fun `the play button and a loading message are on the Curtain straight away`() {
+        page.addInitScript("window.__ytSlowReady = true")
+        page.reload()
+        page.waitForSelector("#yt-stub", Page.WaitForSelectorOptions().setState(WaitForSelectorState.ATTACHED))
+
+        assertTrue(page.locator("#curtain #play").isVisible(), "no waiting for autoplay to fail")
+        assertEquals("Loading the highlights…", page.textContent("#curtain-status"))
+        assertEquals("status", page.getAttribute("#curtain-status", "role"), "announced to screen readers")
+    }
+
+    @Test
+    fun `a click before YouTube's player is ready plays as soon as it is`() {
+        page.addInitScript("window.__ytSlowReady = true")
+        page.reload()
+        page.waitForSelector("#yt-stub", Page.WaitForSelectorOptions().setState(WaitForSelectorState.ATTACHED))
+
+        page.click("#play")
+        assertEquals("Starting the highlights…", page.textContent("#curtain-status"))
+        assertTrue(page.isVisible("#curtain"), "still covered until playing")
+        assertEquals(0, page.evaluate("__yt.playCalls"))
+
+        page.evaluate("__yt.ready()")
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    fun `if autoplay doesn't start, the Curtain asks the viewer to press play`() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.reload()
+        page.waitForFunction("document.getElementById('curtain-status').textContent === 'Press play to start the highlights.'",
+            null, Page.WaitForFunctionOptions().setTimeout(5000.0))
+        assertTrue(page.isVisible("#play"))
+    }
+
+    @Test
+    fun `while YouTube buffers, the Curtain says the highlights are starting`() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.reload()
+        page.waitForFunction("__yt.playCalls > 0")
+        page.evaluate("__yt.state(YT.PlayerState.BUFFERING)")
+        assertEquals("Starting the highlights…", page.textContent("#curtain-status"))
+        assertTrue(page.isVisible("#curtain"))
+    }
+
+    @Test
+    fun `connections to YouTube are warmed up while the page loads`() {
+        val hosts = page.locator("head link[rel=preconnect]").all().map { it.getAttribute("href") }.toSet()
+        assertTrue(setOf("https://www.youtube.com", "https://www.youtube-nocookie.com").all { it in hosts }, hosts.toString())
     }
 
     @Test

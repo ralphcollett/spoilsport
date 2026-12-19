@@ -3,7 +3,7 @@
 // browser blocking autoplay would; later calls (from a click) play.
 window.__yt = { duration: 120, time: 0, options: null, stopped: false, destroyed: false, events: null, playCalls: 0, pauseCalls: 0 };
 window.YT = {
-  PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 },
+  PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 },
   Player: function (elementId, options) {
     var frame = document.createElement('iframe');
     frame.id = 'yt-stub';
@@ -22,7 +22,9 @@ window.YT = {
     this.destroy = function () { __yt.destroyed = true; frame.remove(); };
     this.getDuration = function () { return __yt.duration; };
     this.getCurrentTime = function () { return __yt.time; };
-    setTimeout(function () { if (__yt.events.onReady) __yt.events.onReady({ target: self }); }, 0);
+    // Set window.__ytSlowReady to hold the player back until the test calls __yt.ready().
+    __yt.ready = function () { if (__yt.events.onReady) __yt.events.onReady({ target: self }); };
+    if (!window.__ytSlowReady) setTimeout(__yt.ready, 0);
   }
 };
 window.__yt.state = function (state) { __yt.current = state; if (__yt.events.onStateChange) __yt.events.onStateChange({ data: state }); };
