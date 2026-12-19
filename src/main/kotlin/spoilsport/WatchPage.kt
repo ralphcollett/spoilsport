@@ -11,7 +11,7 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
 /**
  * A Fixture's watch page: only the teams, Competition and kick-off. Implements the spoiler-reducing player
  * (ADR 0002): the Highlights start playing as the page loads, with controls=0 so the progress bar and duration stay
- * hidden. A spoiler shield covers the top of the player, where YouTube shows the title, until the title has gone
+ * hidden. The Shield, which also carries the page's spoiler warning, covers the top of the player, where YouTube shows the title, until the title has gone
  * ([SHIELD_SECONDS] into playback, or [SHIELD_AFTER_PAUSE_SECONDS] after resuming) and comes back on pause, unless
  * the viewer closes it. Playback stops [STOP_BEFORE_END_SECONDS] before the end, when the player is removed and
  * replaced by our own "Finished" panel, so the end screen never shows. If the browser blocks autoplay, a play button
@@ -35,17 +35,17 @@ class WatchPage(private val zone: ZoneId = UK) {
             |${Favicon.link}
             |<style>
             |body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; line-height: 1.4; }
-            |.warning { background: #fff6d6; border-left: 4px solid #e0b000; padding: 0.5rem 0.75rem; }
             |.player { position: relative; width: 100%; min-width: 200px; min-height: 200px; aspect-ratio: 16 / 9; background: #111;
             |  display: flex; align-items: center; justify-content: center; }
             |.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
             |#play { position: absolute; z-index: 1; font-size: 1.25rem; padding: 0.75rem 1.5rem; cursor: pointer; }
-            |.shield { position: absolute; z-index: 2; top: 0; left: 0; right: 0; min-height: 4.5rem; height: 22%; box-sizing: border-box;
-            |  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: #111; color: #fff;
-            |  font-size: 0.9rem; transition: opacity 0.8s; }
+            |.shield { position: absolute; z-index: 2; top: 0; left: 0; right: 0; min-height: max(4.5rem, 22%); box-sizing: border-box;
+            |  display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: #fff6d6; color: #1d1d1d;
+            |  border-bottom: 4px solid #e0b000; font-size: 0.9rem; transition: opacity 0.8s; }
             |.shield p { margin: 0; flex: 1; }
-            |.shield button { flex: none; background: transparent; color: #fff; border: 1px solid #fff8; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
+            |.shield button { flex: none; background: transparent; color: #1d1d1d; border: 1px solid #e0b000; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
             |.shield.faded { opacity: 0; pointer-events: none; }
+            |@media (max-width: 30rem) { .shield { font-size: 0.78rem; line-height: 1.3; padding: 0.4rem 0.6rem; } }
             |.finished { padding: 2rem 1rem; text-align: center; background: #f2f2f2; }
             |${SectionToggle.css}
             |</style>
@@ -56,12 +56,10 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<main>
             |<h1 class="teams">$teams</h1>
             |<p><span class="competition">${fixture.competition.escaped()}</span> &middot; <span class="kick-off">${fixture.kickOff.atZone(zone).format(kickOffFormat)}</span></p>
-            |<p class="warning" id="warning">The highlights start straight away. If YouTube shows anything that gives the result away, it's
-            |most likely the title at the top of the player, so we cover it while it's there.</p>
             |<div class="player" id="player" data-video="$encodedVideo">
             |<div id="yt-player"></div>
             |<div class="shield" id="shield" role="note">
-            |<p><strong>Hiding spoilers.</strong> YouTube shows the video's title here, and it often includes the score. This fades once the title has gone.</p>
+            |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
             |<button id="shield-close" type="button">Show title</button>
             |</div>
             |<button id="play" type="button" hidden>Play highlights</button>

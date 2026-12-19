@@ -82,6 +82,32 @@ class WatchPageBrowserTest {
     }
 
     @Test
+    fun `the Shield carries the spoiler warning, in pale yellow, with nothing above the player`() {
+        play()
+        val text = page.textContent("#shield")!!
+
+        assertTrue("start straight away" in text && "score" in text, text)
+        assertEquals(0, page.locator(".warning, #warning").count(), "no separate warning above the player")
+        assertEquals("rgb(255, 246, 214)", style("#shield", "backgroundColor"))
+        assertEquals("rgb(224, 176, 0)", style("#shield", "borderBottomColor"))
+    }
+
+    @Test
+    fun `on a small phone the Shield still fits its message and leaves the picture visible`() {
+        page.setViewportSize(360, 640)
+        play()
+        val shield = page.locator("#shield").boundingBox()!!
+        val player = page.locator("#player").boundingBox()!!
+        val text = page.locator("#shield p").boundingBox()!!
+
+        assertTrue(text.y + text.height <= shield.y + shield.height + 0.5, "message fits inside the Shield")
+        assertTrue(shield.height < player.height / 2, "Shield ${shield.height} of player ${player.height}")
+    }
+
+    private fun style(selector: String, property: String) =
+        page.evaluate("getComputedStyle(document.querySelector('$selector')).$property") as String
+
+    @Test
     fun `the shield stays while the title shows, fades, and comes back on pause`() {
         play()
         page.evaluate("__yt.time = 7")
