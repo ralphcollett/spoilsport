@@ -133,8 +133,8 @@ class WatchPage(private val zone: ZoneId = UK) {
         /** Seconds into an advert before the corner is uncovered: YouTube offers its skip button after 5. */
         const val ADVERT_SKIP_SECONDS = 5.5
 
-        /** How long before an advert ends the Curtain comes back down. */
-        const val ADVERT_END_SECONDS = 0.5
+        /** How long before an advert ends the Curtain comes back down. YouTube reports progress about 3 times a second. */
+        const val ADVERT_END_SECONDS = 0.7
 
         private val SCRIPT = """
             |(function () {
@@ -157,7 +157,6 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var shieldClosed = false;
             |  var frame = null;
             |  var advert = false;
-            |  var advertEnding = null;
             |
             |  document.getElementById('shield-close').addEventListener('click', function () {
             |    shieldClosed = true;
@@ -213,15 +212,14 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (!progress || !(progress.duration > 0)) return;
             |    var length = player.getDuration();
             |    if (!(length > 0)) return;
-            |    clearTimeout(advertEnding);
             |    var left = progress.duration - progress.current;
-            |    if (Math.abs(progress.duration - length) <= 2) endAdvert();
-            |    else if (progress.current > 0 && left > $ADVERT_END_SECONDS) {
+            |    // Cover up just before an advert ends, so the cover image never flashes up. This goes by the advert's own
+            |    // progress, not a timer, as the viewer may pause it.
+            |    if (Math.abs(progress.duration - length) <= 2 || left <= $ADVERT_END_SECONDS) endAdvert();
+            |    else if (progress.current > 0) {
             |      startAdvert();
             |      // Until an advert can be skipped, YouTube counts down beside a small copy of the video's cover image.
             |      container.classList.toggle('skippable', progress.current >= $ADVERT_SKIP_SECONDS);
-            |      // Cover up just before the advert ends, so the cover image never flashes up.
-            |      advertEnding = setTimeout(endAdvert, (left - $ADVERT_END_SECONDS) * 1000);
             |    }
             |  }
             |  window.addEventListener('message', onAdvertNews);
@@ -326,7 +324,6 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (!player) return;
             |    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
             |    clearInterval(timer);
-            |    clearTimeout(advertEnding);
             |    player.stopVideo();
             |    player.destroy();
             |    player = null;

@@ -390,8 +390,10 @@ class WatchPageBrowserTest {
     fun `the Curtain comes back just before an advert ends, and lifts again for a second advert`() {
         waitingToStart()
         page.evaluate("__yt.progress(19, 20)")
-        assertTrue(page.isHidden("#curtain"))
-        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setTimeout(3000.0))
+        page.waitForTimeout(1500.0)
+        assertTrue(page.isHidden("#curtain"), "an advert the viewer has paused stays in view")
+        page.evaluate("__yt.progress(19.4, 20)")
+        assertTrue(page.isVisible("#curtain"))
 
         page.evaluate("__yt.progress(1, 15)")
         assertTrue(page.isHidden("#curtain"))
