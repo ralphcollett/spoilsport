@@ -127,6 +127,31 @@ class WatchPageBrowserTest {
     }
 
     @Test
+    fun `YouTube's More videos strip is covered whenever the title may be showing`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        val player = page.locator("#player").boundingBox()!!
+        val patch = page.locator("#more-videos").boundingBox()!!
+        assertFalse(moreVideosFaded())
+        assertEquals(player.x + player.width, patch.x + patch.width, 0.5)
+        assertEquals(player.y + player.height, patch.y + patch.height, 0.5)
+        page.click("#fullscreen", Page.ClickOptions().setTrial(true)) // still reachable, on top of the patch
+
+        page.click("#shield-close")
+        assertFalse(moreVideosFaded(), "closing the Shield doesn't uncover other results")
+        page.evaluate("__yt.time = 8")
+        page.waitForFunction("document.getElementById('more-videos').classList.contains('faded')")
+
+        page.evaluate("__yt.pause()")
+        assertFalse(moreVideosFaded(), "back on pause")
+        assertTrue(faded(), "the Shield stays closed")
+        page.evaluate("__yt.resume(); __yt.time = 12")
+        page.waitForFunction("document.getElementById('more-videos').classList.contains('faded')")
+    }
+
+    private fun moreVideosFaded() = page.evaluate("document.getElementById('more-videos').classList.contains('faded')") as Boolean
+
+    @Test
     fun `the viewer can close the shield for good`() {
         play()
         page.click("#shield-close")
@@ -368,6 +393,7 @@ class WatchPageBrowserTest {
         assertTrue(page.isHidden("#curtain"))
         assertTrue(onYouTube(0.5, 0.5), "clicks reach the advert")
         assertFalse(onYouTube(0.95, 0.9), "the skip countdown shows the cover image, so it's covered")
+        assertTrue(page.isHidden("#more-videos"), "only the smaller corner patch during adverts")
         assertTrue(page.isVisible(".advert-note"))
         assertTrue("Advert from YouTube" in page.textContent(".advert-note")!!)
         assertFalse(onYouTube(0.5, 0.05), "the Shield stays over the title")

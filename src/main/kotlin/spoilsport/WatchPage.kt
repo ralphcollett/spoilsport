@@ -19,7 +19,8 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * from the start, in case the browser blocks autoplay, and says what's happening while the Highlights load and start. Once playing, a see-through layer over the player takes every click, tap and
  * hover, so YouTube never shows its title on hover. The Shield also comes back when the pointer leaves the player or
  * another window or tab takes focus, staying until the viewer is back; clicking, Space and K play and pause, and our own button puts the
- * whole player (Shield included) in full screen. While YouTube plays an advert, the Curtain and the layer step aside so
+ * whole player (Shield included) in full screen. A patch hides YouTube's "More videos" strip, whose cover images can
+ * give away other results, whenever the title may be showing. While YouTube plays an advert, the Curtain and the layer step aside so
  * the viewer can see and skip it, and the Shield says what it is.
  */
 class WatchPage(private val zone: ZoneId = UK) {
@@ -70,6 +71,11 @@ class WatchPage(private val zone: ZoneId = UK) {
             |@media (max-width: 30rem) { .shield { font-size: 0.78rem; line-height: 1.3; padding: 0.4rem 0.6rem; } }
             |.advert-note { display: none; flex: 1; }
             |.player.advert .layer, .player.advert .fullscreen, .player.advert .shield p, .player.advert .shield button { display: none; }
+            |.more-videos { position: absolute; z-index: 2; right: 0; bottom: 0; width: min(22.5rem, 100%); height: 4.5rem; box-sizing: border-box;
+            |  display: flex; align-items: center; padding: 0.5rem 0.75rem; background: #fff6d6; color: #1d1d1d; border: 2px solid #e0b000;
+            |  font-size: 0.85rem; pointer-events: none; transition: opacity 0.8s; }
+            |.more-videos.faded { opacity: 0; }
+            |.player.advert .more-videos { display: none; }
             |.advert-corner { display: none; position: absolute; z-index: 2; right: 0; bottom: 0; width: 13rem; height: 5rem; box-sizing: border-box;
             |  align-items: center; justify-content: center; background: #fff6d6; color: #1d1d1d; border: 2px solid #e0b000; font-size: 0.85rem; }
             |.player.advert .advert-corner { display: flex; }
@@ -88,6 +94,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<div class="player" id="player" data-video="$encodedVideo">
             |<div id="yt-player"></div>
             |<div class="layer" id="layer" aria-hidden="true"></div>
+            |<div class="more-videos" id="more-videos">Hiding other videos</div>
             |<button class="fullscreen" id="fullscreen" type="button" hidden>Full screen</button>
             |<div class="advert-corner" id="advert-corner">Hiding spoilers</div>
             |<div class="shield" id="shield" role="note">
@@ -140,6 +147,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |(function () {
             |  var container = document.getElementById('player');
             |  var shield = document.getElementById('shield');
+            |  var moreVideos = document.getElementById('more-videos');
             |  var button = document.getElementById('play');
             |  var curtain = document.getElementById('curtain');
             |  var curtainStatus = document.getElementById('curtain-status');
@@ -224,12 +232,23 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  }
             |  window.addEventListener('message', onAdvertNews);
             |
+            |  // YouTube shows its "More videos" strip along with the title, so the patch over it comes and goes with the
+            |  // Shield, except that closing the Shield doesn't uncover it.
+            |  function coverUp() {
+            |    moreVideos.classList.remove('faded');
+            |    if (!shieldClosed) shield.classList.remove('faded');
+            |  }
+            |  function uncover() {
+            |    moreVideos.classList.add('faded');
+            |    shield.classList.add('faded');
+            |  }
+            |
             |  // YouTube can show its title again when the viewer's attention leaves the player: the pointer moving off it,
             |  // another window or tab taking focus. The Shield comes back, stays while they're away, and fades again
             |  // $SHIELD_AFTER_PAUSE_SECONDS seconds of playback after they return.
             |  function shieldAgain() {
-            |    if (shieldClosed || !started) return;
-            |    shield.classList.remove('faded');
+            |    if (!started) return;
+            |    coverUp();
             |    shieldFor = $SHIELD_AFTER_PAUSE_SECONDS;
             |    if (player) playingSince = player.getCurrentTime();
             |  }
@@ -303,7 +322,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |            playingSince = player.getCurrentTime();
             |          } else if (event.data === YT.PlayerState.PAUSED) {
             |            playing = false;
-            |            if (!shieldClosed) shield.classList.remove('faded');
+            |            coverUp();
             |          }
             |        }
             |      }
@@ -316,7 +335,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  function tick() {
             |    if (!player) return;
             |    var now = player.getCurrentTime();
-            |    if (playing && !advert && !away && now - playingSince >= shieldFor) shield.classList.add('faded');
+            |    if (playing && !advert && !away && now - playingSince >= shieldFor) uncover();
             |  }
             |
             |  // The video has ended: take the player off the page so YouTube's suggestions don't stay there.
