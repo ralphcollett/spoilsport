@@ -15,7 +15,7 @@ A Kotlin job runs every 15 minutes in GitHub Actions. Each run:
 
 A spoiler-leak check runs before anything is written. If any page contains a scoreline or a video title, the run fails and the last good site stays up.
 
-The watch page starts the highlights straight away, with the controls and timeline hidden. A "Hiding spoilers" shield covers the video's title, which often includes the score, while YouTube shows it. The player is removed about 10 seconds before the end, before YouTube can show related videos. The shield goes against YouTube's embed rules on purpose; see ADR 0002.
+The watch page starts the highlights straight away, with the controls and timeline hidden. A "Hiding spoilers" shield covers the video's title, which often includes the score, while YouTube shows it. The highlights play right to the end, then the player is removed so YouTube's related videos don't stay on the page. The shield goes against YouTube's embed rules on purpose; see ADR 0002.
 
 State between runs, such as Pairings and settled Fixture dates, lives in `state.json`. It is published alongside the site and never holds scores or titles.
 

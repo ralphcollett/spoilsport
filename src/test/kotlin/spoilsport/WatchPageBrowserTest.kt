@@ -359,35 +359,26 @@ class WatchPageBrowserTest {
     }
 
     @Test
-    fun `keeps playing until about 10 seconds before the end`() {
+    fun `plays right to the end`() {
         play()
-        page.evaluate("__yt.time = 109")
+        page.evaluate("__yt.time = __yt.duration - 0.1")
         page.waitForTimeout(600.0)
 
         assertEquals(1, page.locator("#yt-stub").count())
         assertFalse(page.evaluate("__yt.stopped") as Boolean)
+        assertEquals(0, page.locator("#finished").count())
     }
 
     @Test
-    fun `stops 10 seconds before the end, removes the player and shows Finished`() {
-        play()
-        page.evaluate("__yt.time = 110")
-        page.waitForSelector("#finished")
-
-        assertTrue(page.evaluate("__yt.stopped") as Boolean)
-        assertTrue(page.evaluate("__yt.destroyed") as Boolean)
-        assertEquals(0, page.locator("#player").count(), "player container removed")
-        assertEquals(0, page.locator("iframe").count())
-        assertEquals("../index.html", page.getAttribute("#finished a", "href"))
-    }
-
-    @Test
-    fun `also finishes if the video ends before the timer notices`() {
+    fun `removes the player and shows Finished when the video ends`() {
         play()
         page.evaluate("__yt.end()")
         page.waitForSelector("#finished")
 
+        assertTrue(page.evaluate("__yt.destroyed") as Boolean)
+        assertEquals(0, page.locator("#player").count(), "player container removed")
         assertEquals(0, page.locator("iframe").count())
+        assertEquals("../index.html", page.getAttribute("#finished a", "href"))
     }
 
     @Test

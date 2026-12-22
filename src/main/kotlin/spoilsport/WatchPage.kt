@@ -13,8 +13,8 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * (ADR 0002): the Highlights start playing as the page loads, with controls=0 so the progress bar and duration stay
  * hidden. The Shield, which also carries the page's spoiler warning, covers the top of the player, where YouTube shows the title, until the title has gone
  * ([SHIELD_SECONDS] into playback, or [SHIELD_AFTER_PAUSE_SECONDS] after resuming) and comes back on pause, unless
- * the viewer closes it. Playback stops [STOP_BEFORE_END_SECONDS] before the end, when the player is removed and
- * replaced by our own "Finished" panel, so the end screen never shows. Until the Highlights are actually playing, the
+ * the viewer closes it. The Highlights play right to the end, when the player is removed and replaced by our own
+ * "Finished" panel, so YouTube's suggestions after the video don't stay on the page. Until the Highlights are actually playing, the
  * Curtain covers the whole player, hiding YouTube's cover image (which often shows the score). It holds a play button
  * from the start, in case the browser blocks autoplay, and says what's happening while the Highlights load and start. Once playing, a see-through layer over the player takes every click, tap and
  * hover, so YouTube never shows its title on hover. The Shield also comes back when the pointer leaves the player or
@@ -93,7 +93,6 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<template id="finished-template">
             |<div class="finished" id="finished">
             |<p><strong>Finished</strong></p>
-            |<p>We stopped just before the end so YouTube's suggestions don't spoil other results.</p>
             |<p><a href="../index.html">Back to all Fixtures</a></p>
             |</div>
             |</template>
@@ -108,8 +107,6 @@ class WatchPage(private val zone: ZoneId = UK) {
     }
 
     companion object {
-        const val STOP_BEFORE_END_SECONDS = 10
-
         /** Seconds of playback before the shield fades: YouTube shows the title for the first few seconds. */
         const val SHIELD_SECONDS = 8
 
@@ -121,7 +118,6 @@ class WatchPage(private val zone: ZoneId = UK) {
 
         private val SCRIPT = """
             |(function () {
-            |  var STOP_BEFORE_END = $STOP_BEFORE_END_SECONDS;
             |  var container = document.getElementById('player');
             |  var shield = document.getElementById('shield');
             |  var button = document.getElementById('play');
@@ -245,11 +241,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (!player) return;
             |    var now = player.getCurrentTime();
             |    if (playing && !away && now - playingSince >= shieldFor) shield.classList.add('faded');
-            |    var duration = player.getDuration();
-            |    if (duration > STOP_BEFORE_END && now >= duration - STOP_BEFORE_END) finish();
             |  }
             |
-            |  // Stop, then take the player off the page entirely before the end screen can show.
+            |  // The video has ended: take the player off the page so YouTube's suggestions don't stay there.
             |  function finish() {
             |    if (!player) return;
             |    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);

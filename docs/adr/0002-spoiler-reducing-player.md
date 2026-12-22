@@ -8,7 +8,7 @@ Most official Sources put the score in the video title, and YouTube gives no way
 - The **Shield** covers the top of the player, where YouTube shows the title. It stays for the first 8 seconds of playback and 4 seconds after resuming, comes back on pause, and explains why it's there. The viewer can close it for good.
 - Once playing, a see-through layer over the player takes every click, tap and hover, so YouTube never sees the pointer and never shows the title on hover. Our own controls replace YouTube's: click or tap, Space and K play and pause, and our own button puts the whole player, Shield included, in full screen. YouTube's player can't take keyboard focus.
 - Sources without scores in their titles rank first.
-- The player is stopped about 10 seconds before the end and removed from the page before the end screen can show.
+- The Highlights play right to the end. The player is then removed from the page, so YouTube's suggestions after the video don't stay there.
 
 The Curtain, the Shield and the layer are all drawn over the player, which breaks YouTube's Required Minimum Functionality rules for embedded players: they hide YouTube's branding and title and stop viewers using YouTube's own controls. That was a deliberate choice (December 2026): hiding the score matters more to the site than strict compliance. The risk is that YouTube acts against the site, for example by revoking the API key used to find Highlights. If that happens, remove all three and go back to a warning above the player.
 
@@ -21,8 +21,8 @@ The Curtain doesn't come back on pause. A check in December 2026 (headless Chrom
 - **Bringing the Shield back while the pointer is over the player**, instead of the layer: leaves YouTube's controls alone, but covers the top of the picture whenever the mouse is there.
 - **Link out to YouTube**: the watch page shows the title, description, comments and recommendations.
 - **Only Sources with score-free titles**: most Premier League and WSL Fixtures would have no Highlights.
-- **Play to the end, then remove the player**: end-screen cards often appear in the last 5–20 seconds anyway.
+- **Stopping about 10 seconds before the end** (the original decision, dropped December 2026): kept most end-screen cards off the page, but cut off the end of the Highlights.
 
 ## Consequences
 
-The last ~10 seconds of every Highlights video are never shown. Someone "fixing" this will bring the end screen back. If the browser blocks autoplay, a play button appears on the Curtain. Viewers lose YouTube's own controls (captions, quality, the YouTube link); volume is left to the device, and there's deliberately no progress bar.
+End-screen cards that a Source adds to the last 5–20 seconds of a video can show, and may give away other results. If the browser blocks autoplay, a play button appears on the Curtain. Viewers lose YouTube's own controls (captions, quality, the YouTube link); volume is left to the device, and there's deliberately no progress bar.
