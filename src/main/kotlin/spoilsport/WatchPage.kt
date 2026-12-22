@@ -72,12 +72,17 @@ class WatchPage(private val zone: ZoneId = UK) {
             |.advert-note { display: none; flex: 1; }
             |.player.advert .layer, .player.advert .fullscreen, .player.advert .shield p, .player.advert .shield button { display: none; }
             |.more-videos { position: absolute; z-index: 2; right: 0; bottom: 0; width: min(22.5rem, 100%); height: 4.5rem; box-sizing: border-box;
-            |  display: flex; align-items: center; padding: 0.5rem 0.75rem; background: #fff6d6; color: #1d1d1d; border: 2px solid #e0b000;
-            |  font-size: 0.85rem; pointer-events: none; transition: opacity 0.8s; }
-            |.more-videos.faded { opacity: 0; }
+            |  display: flex; align-items: center; gap: 0.5rem; padding: 0.2rem 8rem 0.2rem 0.6rem; background: #fff6d6; color: #1d1d1d;
+            |  border: 2px solid #e0b000; font-size: 0.75rem; line-height: 1.2; pointer-events: none; transition: opacity 0.8s, visibility 0.8s; }
+            |.more-videos span { flex: 1; }
+            |.more-videos button { flex: none; pointer-events: auto; background: transparent; color: #1d1d1d; border: 1px solid #e0b000;
+            |  border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
+            |.more-videos.faded { opacity: 0; visibility: hidden; }
+            |.more-videos.faded button { pointer-events: none; }
             |.player.advert .more-videos { display: none; }
             |.advert-corner { display: none; position: absolute; z-index: 2; right: 0; bottom: 0; width: 13rem; height: 5rem; box-sizing: border-box;
-            |  align-items: center; justify-content: center; background: #fff6d6; color: #1d1d1d; border: 2px solid #e0b000; font-size: 0.85rem; }
+            |  align-items: center; justify-content: center; padding: 0.5rem; text-align: center; background: #fff6d6; color: #1d1d1d;
+            |  border: 2px solid #e0b000; font-size: 0.85rem; }
             |.player.advert .advert-corner { display: flex; }
             |.player.advert.skippable .advert-corner { display: none; }
             |.player.advert .advert-note { display: block; }
@@ -94,9 +99,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<div class="player" id="player" data-video="$encodedVideo">
             |<div id="yt-player"></div>
             |<div class="layer" id="layer" aria-hidden="true"></div>
-            |<div class="more-videos" id="more-videos">Hiding other videos</div>
+            |<div class="more-videos" id="more-videos" role="note"><span><strong>Hiding other videos.</strong> Their pictures can show other scores.</span><button id="more-videos-show" type="button">Show</button></div>
             |<button class="fullscreen" id="fullscreen" type="button" hidden>Full screen</button>
-            |<div class="advert-corner" id="advert-corner">Hiding spoilers</div>
+            |<div class="advert-corner" id="advert-corner">Hiding the score until you can skip</div>
             |<div class="shield" id="shield" role="note">
             |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
             |<div class="advert-note"><strong>Advert from YouTube.</strong> Highlights next.</div>
@@ -163,12 +168,18 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var shieldFor = $SHIELD_SECONDS;
             |  var away = false;
             |  var shieldClosed = false;
+            |  var moreVideosShown = false;
             |  var frame = null;
             |  var advert = false;
             |
             |  document.getElementById('shield-close').addEventListener('click', function () {
             |    shieldClosed = true;
             |    shield.classList.add('faded');
+            |  });
+            |
+            |  document.getElementById('more-videos-show').addEventListener('click', function () {
+            |    moreVideosShown = true;
+            |    moreVideos.classList.add('faded');
             |  });
             |
             |  // The play button is there from the start: if autoplay works the Curtain lifts by itself, and if the browser
@@ -233,9 +244,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  window.addEventListener('message', onAdvertNews);
             |
             |  // YouTube shows its "More videos" strip along with the title, so the patch over it comes and goes with the
-            |  // Shield, except that closing the Shield doesn't uncover it.
+            |  // Shield, except that the viewer closes each one separately.
             |  function coverUp() {
-            |    moreVideos.classList.remove('faded');
+            |    if (!moreVideosShown) moreVideos.classList.remove('faded');
             |    if (!shieldClosed) shield.classList.remove('faded');
             |  }
             |  function uncover() {

@@ -149,6 +149,35 @@ class WatchPageBrowserTest {
         page.waitForFunction("document.getElementById('more-videos').classList.contains('faded')")
     }
 
+    @Test
+    fun `the viewer can uncover the More videos strip for good`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        assertTrue("can show other scores" in page.textContent("#more-videos")!!)
+
+        page.click("#more-videos-show")
+        assertTrue(moreVideosFaded())
+        assertFalse(faded(), "the Shield stays")
+        page.evaluate("__yt.pause()")
+        assertTrue(moreVideosFaded(), "stays uncovered on pause")
+        page.waitForSelector("#more-videos", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+    }
+
+    @Test
+    fun `the patches fit their messages and buttons on a small phone`() {
+        page.setViewportSize(360, 640)
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        page.evaluate("document.getElementById('fullscreen').textContent = 'Exit full screen'") // its longest label
+        val patch = page.locator("#more-videos").boundingBox()!!
+        val text = page.locator("#more-videos span").boundingBox()!!
+        val show = page.locator("#more-videos-show").boundingBox()!!
+        val fullscreen = page.locator("#fullscreen").boundingBox()!!
+
+        assertTrue(text.y >= patch.y && text.y + text.height <= patch.y + patch.height, "text $text in patch $patch")
+        assertTrue(show.x + show.width <= fullscreen.x, "Show clear of the full screen button")
+    }
+
     private fun moreVideosFaded() = page.evaluate("document.getElementById('more-videos').classList.contains('faded')") as Boolean
 
     @Test
