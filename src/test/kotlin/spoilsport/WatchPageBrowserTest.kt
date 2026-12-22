@@ -359,6 +359,83 @@ class WatchPageBrowserTest {
     }
 
     @Test
+    fun `an advert before the Highlights is shown and can be clicked, then the Curtain covers the gap`() {
+        waitingToStart()
+        page.evaluate("__yt.progress(0, 20)")
+        assertTrue(page.isVisible("#curtain"), "still covered until the advert is really playing")
+
+        page.evaluate("__yt.progress(1, 20)")
+        assertTrue(page.isHidden("#curtain"))
+        assertTrue(onYouTube(0.5, 0.5) && onYouTube(0.95, 0.9), "clicks reach the advert, including its skip button")
+        assertTrue(page.isVisible(".advert-note"))
+        assertTrue("Advert from YouTube" in page.textContent(".advert-note")!!)
+        assertFalse(onYouTube(0.5, 0.05), "the Shield stays over the title")
+        assertEquals(null, page.getAttribute("#yt-stub", "tabindex"), "the keyboard can reach the skip button")
+
+        page.evaluate("__yt.progress(0, 120)")
+        assertTrue(page.isVisible("#curtain"), "covers the cover image after the advert")
+        assertEquals("-1", page.getAttribute("#yt-stub", "tabindex"))
+
+        page.evaluate("__yt.resume()")
+        assertTrue(page.isHidden("#curtain"))
+        assertTrue(page.isHidden(".advert-note"))
+        assertFalse(onYouTube(0.5, 0.5), "the layer is back")
+    }
+
+    @Test
+    fun `the Curtain comes back just before an advert ends, and lifts again for a second advert`() {
+        waitingToStart()
+        page.evaluate("__yt.progress(19, 20)")
+        assertTrue(page.isHidden("#curtain"))
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setTimeout(3000.0))
+
+        page.evaluate("__yt.progress(1, 15)")
+        assertTrue(page.isHidden("#curtain"))
+    }
+
+    @Test
+    fun `an advert part way through shows even with the Shield closed, without bringing the Curtain back`() {
+        play()
+        page.waitForSelector("#curtain", Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN))
+        page.click("#shield-close")
+        page.evaluate("__yt.progress(1, 20)")
+        assertTrue(page.isVisible(".advert-note"))
+        assertEquals("1", style("#shield", "opacity"))
+        assertTrue(onYouTube(0.5, 0.5))
+
+        page.evaluate("__yt.progress(40, 120)")
+        assertTrue(page.isHidden("#curtain"))
+        assertTrue(page.isHidden(".advert-note"))
+        assertTrue(faded(), "stays closed")
+    }
+
+    @Test
+    fun `the video's own progress isn't taken for an advert`() {
+        waitingToStart()
+        page.evaluate("__yt.progress(1, 120.4)")
+        assertTrue(page.isVisible("#curtain"))
+    }
+
+    @Test
+    fun `if the start is slow, the Curtain says an advert may be playing`() {
+        page.addInitScript("window.__ytSlowReady = true")
+        page.reload()
+        page.waitForSelector("#yt-stub", Page.WaitForSelectorOptions().setState(WaitForSelectorState.ATTACHED))
+        page.click("#play")
+        page.evaluate("__yt.events.onStateChange = null; __yt.ready()") // never reports that it's playing
+        page.waitForFunction("document.getElementById('curtain-status').textContent.includes('advert')",
+            null, Page.WaitForFunctionOptions().setTimeout(7000.0))
+        assertTrue(page.isVisible("#curtain"))
+    }
+
+    /** The player is ready but the Highlights haven't started, as while YouTube plays an advert. */
+    private fun waitingToStart() {
+        page.addInitScript("window.__ytAutoplayBlocked = true")
+        page.reload()
+        page.waitForFunction("window.__yt && __yt.playCalls > 0")
+    }
+
+    @Test
     fun `plays right to the end`() {
         play()
         page.evaluate("__yt.time = __yt.duration - 0.1")

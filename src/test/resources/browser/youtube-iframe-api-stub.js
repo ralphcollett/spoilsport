@@ -29,6 +29,13 @@ window.YT = {
 };
 window.__yt.state = function (state) { __yt.current = state; if (__yt.events.onStateChange) __yt.events.onStateChange({ data: state }); };
 window.__yt.end = function () { __yt.state(YT.PlayerState.ENDED); };
+// The progress YouTube's player posts to the page: an advert's own length while one plays, else the video's.
+window.__yt.progress = function (current, duration) {
+  window.dispatchEvent(new MessageEvent('message', {
+    source: document.getElementById('yt-stub').contentWindow,
+    data: JSON.stringify({ event: 'infoDelivery', info: { progressState: { current: current, duration: duration } } })
+  }));
+};
 window.__yt.pause = function () { __yt.state(YT.PlayerState.PAUSED); };
 window.__yt.resume = function () { __yt.state(YT.PlayerState.PLAYING); };
 setTimeout(function () { if (window.onYouTubeIframeAPIReady) window.onYouTubeIframeAPIReady(); }, 0);

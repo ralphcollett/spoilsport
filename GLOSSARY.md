@@ -67,9 +67,9 @@ The state of **Highlights** that were offered but are no longer watchable (remov
 _Avoid_: Deleted, expired
 
 **Shield**:
-The yellow strip over the top of the player, where YouTube shows the video's title. It says why it is there, covers the start of the **Highlights** and comes back whenever they are paused, then fades. The viewer can close it for good.
+The yellow strip over the top of the player, where YouTube shows the video's title. It says why it is there, covers the start of the **Highlights** and comes back whenever they are paused, then fades. The viewer can close it for good. While YouTube plays an advert, it says so instead.
 _Avoid_: Overlay, banner, spoiler hider
 
 **Curtain**:
-The yellow cover over the whole player before the **Highlights** have started, holding the play button. It hides YouTube's cover image, which often shows the score, and lifts once the Highlights are playing.
+The yellow cover over the whole player before the **Highlights** have started, holding the play button. It hides YouTube's cover image, which often shows the score, and lifts once the Highlights are playing, or while YouTube plays an advert before them.
 _Avoid_: Cover, poster, placeholder

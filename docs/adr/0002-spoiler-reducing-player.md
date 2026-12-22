@@ -7,6 +7,7 @@ Most official Sources put the score in the video title, and YouTube gives no way
 - The **Curtain** covers the whole player until the Highlights are actually playing, hiding YouTube's cover image, which often shows the score. If the browser blocks autoplay, the play button appears on it.
 - The **Shield** covers the top of the player, where YouTube shows the title. It stays for the first 8 seconds of playback and 4 seconds after resuming, comes back on pause, and explains why it's there. The viewer can close it for good.
 - Once playing, a see-through layer over the player takes every click, tap and hover, so YouTube never sees the pointer and never shows the title on hover. Our own controls replace YouTube's: click or tap, Space and K play and pause, and our own button puts the whole player, Shield included, in full screen. YouTube's player can't take keyboard focus.
+- YouTube often plays an advert before the Highlights. While it does, the Curtain and the layer step aside so the viewer can see and skip it, and the Shield says it's an advert. The Curtain comes back just before the advert ends, to hide the cover image until the Highlights play. YouTube doesn't officially tell the page about adverts; we compare the length its player reports in its progress messages with the video's. If that stops working, the Curtain stays down through adverts and says one may be playing.
 - Sources without scores in their titles rank first.
 - The Highlights play right to the end. The player is then removed from the page, so YouTube's suggestions after the video don't stay there.
 
@@ -16,6 +17,7 @@ The Curtain doesn't come back on pause. A check in December 2026 (headless Chrom
 
 ## Considered Options
 
+- **Keeping the Curtain down during adverts** (dropped December 2026): the wait looked like slow loading, 20 seconds in one check, and the viewer couldn't skip.
 - **Warning above the player only, no overlay** (the original decision): within the rules, but the title, often with the score, shows at the start and on every pause.
 - **Blurring the cover image instead of the Curtain**: the player comes from another site, so a blur only works in some browsers, and large score digits stay readable through it.
 - **Bringing the Shield back while the pointer is over the player**, instead of the layer: leaves YouTube's controls alone, but covers the top of the picture whenever the mouse is there.

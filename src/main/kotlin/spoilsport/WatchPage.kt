@@ -19,7 +19,8 @@ val Fixture.watchPage: String get() = "fixtures/" + id.replace(Regex("[^A-Za-z0-
  * from the start, in case the browser blocks autoplay, and says what's happening while the Highlights load and start. Once playing, a see-through layer over the player takes every click, tap and
  * hover, so YouTube never shows its title on hover. The Shield also comes back when the pointer leaves the player or
  * another window or tab takes focus, staying until the viewer is back; clicking, Space and K play and pause, and our own button puts the
- * whole player (Shield included) in full screen.
+ * whole player (Shield included) in full screen. While YouTube plays an advert, the Curtain and the layer step aside so
+ * the viewer can see and skip it, and the Shield says what it is.
  */
 class WatchPage(private val zone: ZoneId = UK) {
     private val kickOffFormat = DateTimeFormatter.ofPattern("EEEE d MMMM, HH:mm", Locale.UK)
@@ -67,6 +68,10 @@ class WatchPage(private val zone: ZoneId = UK) {
             |.shield button { flex: none; background: transparent; color: #1d1d1d; border: 1px solid #e0b000; border-radius: 4px; padding: 0.3rem 0.6rem; cursor: pointer; }
             |.shield.faded { opacity: 0; pointer-events: none; }
             |@media (max-width: 30rem) { .shield { font-size: 0.78rem; line-height: 1.3; padding: 0.4rem 0.6rem; } }
+            |.advert-note { display: none; flex: 1; }
+            |.player.advert .layer, .player.advert .fullscreen, .player.advert .shield p, .player.advert .shield button { display: none; }
+            |.player.advert .advert-note { display: block; }
+            |.player.advert .shield { opacity: 1; transition: none; }
             |.finished { padding: 2rem 1rem; text-align: center; background: #f2f2f2; }
             |${SiteNotices.css}
             |</style>
@@ -82,6 +87,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<button class="fullscreen" id="fullscreen" type="button" hidden>Full screen</button>
             |<div class="shield" id="shield" role="note">
             |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
+            |<div class="advert-note"><strong>Advert from YouTube.</strong> Highlights next.</div>
             |<button id="shield-close" type="button">Show title</button>
             |</div>
             |<div class="curtain" id="curtain">
@@ -116,6 +122,12 @@ class WatchPage(private val zone: ZoneId = UK) {
         /** How long to wait for autoplay before the Curtain asks the viewer to press play. */
         const val AUTOPLAY_WAIT_MS = 2000
 
+        /** How long after pressing play before the Curtain says YouTube may be playing an advert. */
+        const val ADVERT_WAIT_MS = 4000
+
+        /** How long before an advert ends the Curtain comes back down. */
+        const val ADVERT_END_SECONDS = 0.5
+
         private val SCRIPT = """
             |(function () {
             |  var container = document.getElementById('player');
@@ -135,6 +147,9 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  var shieldFor = $SHIELD_SECONDS;
             |  var away = false;
             |  var shieldClosed = false;
+            |  var frame = null;
+            |  var advert = false;
+            |  var advertEnding = null;
             |
             |  document.getElementById('shield-close').addEventListener('click', function () {
             |    shieldClosed = true;
@@ -147,8 +162,59 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    asked = true;
             |    button.hidden = true;
             |    say('Starting the highlights\u2026');
-            |    if (player && ready) player.playVideo();
+            |    if (player && ready) { player.playVideo(); explainWait(); }
             |  });
+            |
+            |  // Only seen if an advert plays without us noticing (see onAdvertNews).
+            |  function explainWait() {
+            |    setTimeout(function () {
+            |      if (!started && !advert) say('Still starting. YouTube may be playing an advert first.');
+            |    }, $ADVERT_WAIT_MS);
+            |  }
+            |
+            |  // While an advert plays, the Curtain and the layer step aside, so the viewer can see it and skip it.
+            |  function startAdvert() {
+            |    if (advert) return;
+            |    advert = true;
+            |    container.classList.add('advert');
+            |    curtain.hidden = true;
+            |    button.hidden = true;
+            |    if (frame) frame.removeAttribute('tabindex');
+            |  }
+            |  function endAdvert() {
+            |    if (!advert) return;
+            |    advert = false;
+            |    container.classList.remove('advert');
+            |    // Back over YouTube's cover image until the highlights are playing.
+            |    if (!started) { say('Starting the highlights\u2026'); curtain.hidden = false; }
+            |    if (frame) {
+            |      frame.setAttribute('tabindex', '-1');
+            |      // Skipping an advert leaves keyboard focus inside YouTube's player.
+            |      if (document.activeElement === frame) { frame.blur(); window.focus(); }
+            |    }
+            |    away = document.hidden || !document.hasFocus();
+            |    shieldAgain();
+            |  }
+            |
+            |  // YouTube has no official sign that an advert is playing, but the progress its player reports is then the
+            |  // advert's: its length differs from the video's. If YouTube changes that, the Curtain just stays down.
+            |  function onAdvertNews(event) {
+            |    if (!player || !ready || !frame || event.source !== frame.contentWindow) return;
+            |    var progress;
+            |    try { progress = JSON.parse(event.data).info.progressState; } catch (e) { return; }
+            |    if (!progress || !(progress.duration > 0)) return;
+            |    var length = player.getDuration();
+            |    if (!(length > 0)) return;
+            |    clearTimeout(advertEnding);
+            |    var left = progress.duration - progress.current;
+            |    if (Math.abs(progress.duration - length) <= 2) endAdvert();
+            |    else if (progress.current > 0 && left > $ADVERT_END_SECONDS) {
+            |      startAdvert();
+            |      // Cover up just before the advert ends, so the cover image never flashes up.
+            |      advertEnding = setTimeout(endAdvert, (left - $ADVERT_END_SECONDS) * 1000);
+            |    }
+            |  }
+            |  window.addEventListener('message', onAdvertNews);
             |
             |  // YouTube can show its title again when the viewer's attention leaves the player: the pointer moving off it,
             |  // another window or tab taking focus. The Shield comes back, stays while they're away, and fades again
@@ -207,18 +273,20 @@ class WatchPage(private val zone: ZoneId = UK) {
             |      events: {
             |        onReady: function (event) {
             |          // Keyboard focus stays on our page too, so YouTube's own shortcuts can't bring up its title.
-            |          var frame = event.target.getIframe && event.target.getIframe();
+            |          frame = event.target.getIframe && event.target.getIframe();
             |          if (frame) frame.setAttribute('tabindex', '-1');
             |          ready = true;
             |          event.target.playVideo();
+            |          if (asked) explainWait();
             |          timer = setInterval(tick, 250);
             |          // Browsers may block autoplay with sound: then the viewer starts it.
-            |          setTimeout(function () { if (!started && !asked) say('Press play to start the highlights.'); }, $AUTOPLAY_WAIT_MS);
+            |          setTimeout(function () { if (!started && !asked && !advert) say('Press play to start the highlights.'); }, $AUTOPLAY_WAIT_MS);
             |        },
             |        onStateChange: function (event) {
             |          if (event.data === YT.PlayerState.ENDED) return finish();
             |          if (event.data === YT.PlayerState.BUFFERING && !started) say('Starting the highlights\u2026');
             |          if (event.data === YT.PlayerState.PLAYING) {
+            |            endAdvert();
             |            if (started) shieldFor = $SHIELD_AFTER_PAUSE_SECONDS;
             |            started = true;
             |            playing = true;
@@ -240,7 +308,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  function tick() {
             |    if (!player) return;
             |    var now = player.getCurrentTime();
-            |    if (playing && !away && now - playingSince >= shieldFor) shield.classList.add('faded');
+            |    if (playing && !advert && !away && now - playingSince >= shieldFor) shield.classList.add('faded');
             |  }
             |
             |  // The video has ended: take the player off the page so YouTube's suggestions don't stay there.
@@ -248,6 +316,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (!player) return;
             |    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
             |    clearInterval(timer);
+            |    clearTimeout(advertEnding);
             |    player.stopVideo();
             |    player.destroy();
             |    player = null;
