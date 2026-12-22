@@ -366,11 +366,15 @@ class WatchPageBrowserTest {
 
         page.evaluate("__yt.progress(1, 20)")
         assertTrue(page.isHidden("#curtain"))
-        assertTrue(onYouTube(0.5, 0.5) && onYouTube(0.95, 0.9), "clicks reach the advert, including its skip button")
+        assertTrue(onYouTube(0.5, 0.5), "clicks reach the advert")
+        assertFalse(onYouTube(0.95, 0.9), "the skip countdown shows the cover image, so it's covered")
         assertTrue(page.isVisible(".advert-note"))
         assertTrue("Advert from YouTube" in page.textContent(".advert-note")!!)
         assertFalse(onYouTube(0.5, 0.05), "the Shield stays over the title")
         assertEquals(null, page.getAttribute("#yt-stub", "tabindex"), "the keyboard can reach the skip button")
+
+        page.evaluate("__yt.progress(6, 20)")
+        assertTrue(onYouTube(0.95, 0.9), "the skip button can be clicked")
 
         page.evaluate("__yt.progress(0, 120)")
         assertTrue(page.isVisible("#curtain"), "covers the cover image after the advert")
@@ -391,6 +395,7 @@ class WatchPageBrowserTest {
 
         page.evaluate("__yt.progress(1, 15)")
         assertTrue(page.isHidden("#curtain"))
+        assertFalse(onYouTube(0.95, 0.9), "its skip countdown is covered too")
     }
 
     @Test

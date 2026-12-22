@@ -70,6 +70,10 @@ class WatchPage(private val zone: ZoneId = UK) {
             |@media (max-width: 30rem) { .shield { font-size: 0.78rem; line-height: 1.3; padding: 0.4rem 0.6rem; } }
             |.advert-note { display: none; flex: 1; }
             |.player.advert .layer, .player.advert .fullscreen, .player.advert .shield p, .player.advert .shield button { display: none; }
+            |.advert-corner { display: none; position: absolute; z-index: 2; right: 0; bottom: 0; width: 13rem; height: 5rem; box-sizing: border-box;
+            |  align-items: center; justify-content: center; background: #fff6d6; color: #1d1d1d; border: 2px solid #e0b000; font-size: 0.85rem; }
+            |.player.advert .advert-corner { display: flex; }
+            |.player.advert.skippable .advert-corner { display: none; }
             |.player.advert .advert-note { display: block; }
             |.player.advert .shield { opacity: 1; transition: none; }
             |.finished { padding: 2rem 1rem; text-align: center; background: #f2f2f2; }
@@ -85,6 +89,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |<div id="yt-player"></div>
             |<div class="layer" id="layer" aria-hidden="true"></div>
             |<button class="fullscreen" id="fullscreen" type="button" hidden>Full screen</button>
+            |<div class="advert-corner" id="advert-corner">Hiding spoilers</div>
             |<div class="shield" id="shield" role="note">
             |<p><strong>Hiding spoilers.</strong> The highlights start straight away. YouTube shows the video's title here, and it often includes the score, so we cover it. This fades once the title has gone.</p>
             |<div class="advert-note"><strong>Advert from YouTube.</strong> Highlights next.</div>
@@ -124,6 +129,9 @@ class WatchPage(private val zone: ZoneId = UK) {
 
         /** How long after pressing play before the Curtain says YouTube may be playing an advert. */
         const val ADVERT_WAIT_MS = 4000
+
+        /** Seconds into an advert before the corner is uncovered: YouTube offers its skip button after 5. */
+        const val ADVERT_SKIP_SECONDS = 5.5
 
         /** How long before an advert ends the Curtain comes back down. */
         const val ADVERT_END_SECONDS = 0.5
@@ -184,7 +192,7 @@ class WatchPage(private val zone: ZoneId = UK) {
             |  function endAdvert() {
             |    if (!advert) return;
             |    advert = false;
-            |    container.classList.remove('advert');
+            |    container.classList.remove('advert', 'skippable');
             |    // Back over YouTube's cover image until the highlights are playing.
             |    if (!started) { say('Starting the highlights\u2026'); curtain.hidden = false; }
             |    if (frame) {
@@ -210,6 +218,8 @@ class WatchPage(private val zone: ZoneId = UK) {
             |    if (Math.abs(progress.duration - length) <= 2) endAdvert();
             |    else if (progress.current > 0 && left > $ADVERT_END_SECONDS) {
             |      startAdvert();
+            |      // Until an advert can be skipped, YouTube counts down beside a small copy of the video's cover image.
+            |      container.classList.toggle('skippable', progress.current >= $ADVERT_SKIP_SECONDS);
             |      // Cover up just before the advert ends, so the cover image never flashes up.
             |      advertEnding = setTimeout(endAdvert, (left - $ADVERT_END_SECONDS) * 1000);
             |    }
